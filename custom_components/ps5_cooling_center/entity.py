@@ -1,0 +1,39 @@
+"""Shared base entity for the PS5 Cooling and System Center integration."""
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from .const import DOMAIN
+from .coordinator import Ps5CoolingCenterCoordinator
+
+
+def get_path(data: dict[str, Any], path: tuple[str, ...]) -> Any:
+    """Walk a nested dict, returning None if any key along the way is missing."""
+    node: Any = data
+    for key in path:
+        if not isinstance(node, dict) or key not in node:
+            return None
+        node = node[key]
+    return node
+
+
+class Ps5CoolingCenterEntity(CoordinatorEntity[Ps5CoolingCenterCoordinator]):
+    """Base entity tied to one PS5 console's config entry."""
+
+    _attr_has_entity_name = True
+
+    def __init__(
+        self, coordinator: Ps5CoolingCenterCoordinator, entry: ConfigEntry
+    ) -> None:
+        super().__init__(coordinator)
+        self._entry = entry
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name=entry.title,
+            manufacturer="strongt1me",
+            model="PS5 Cooling and System Center",
+        )

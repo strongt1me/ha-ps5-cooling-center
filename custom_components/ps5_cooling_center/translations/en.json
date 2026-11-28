@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to PS5 Cooling and System Center",
+        "description": "Enter the PS5's IP address and the app's API port (default: 8086).",
+        "data": {
+          "host": "IP address",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the app on that IP/port."
+    },
+    "abort": {
+      "already_configured": "This console is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Poll interval",
+        "data": {
+          "scan_interval": "Poll interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cpu_temperature": { "name": "CPU temperature" },
+      "soc_temperature": { "name": "SoC temperature" },
+      "gpu_temperature": { "name": "GPU temperature" },
+      "hottest_temperature": { "name": "Hottest temperature" },
+      "cpu_load": { "name": "CPU load" },
+      "soc_power": { "name": "SoC power" },
+      "cpu_frequency": { "name": "CPU frequency" },
+      "fan_duty": { "name": "Fan speed" },
+      "fan_target_duty": { "name": "Fan target speed" },
+      "fan_threshold": { "name": "Fan threshold" },
+      "target_temperature": { "name": "Target temperature" },
+      "average_temperature": { "name": "Average temperature" },
+      "cooling_profile": { "name": "Cooling profile" },
+      "game_title": { "name": "Running title" },
+      "game_state": { "name": "Game state" }
+    },
+    "binary_sensor": {
+      "warning_active": { "name": "Warning active" },
+      "safety_active": { "name": "Safety shutdown active" },
+      "cpu_warning": { "name": "CPU warning" },
+      "soc_warning": { "name": "SoC warning" },
+      "night_mode_active": { "name": "Night mode active" },
+      "fan_available": { "name": "Fan sensor available" },
+      "game_running": { "name": "Game running" }
+    }
+  }
+}

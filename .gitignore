@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.vscode/
+.DS_Store
+
+# Local Home Assistant test instance (contains auth tokens, secrets.yaml, DB) - never publish
+/ha_config/

@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PS5 Cooling and System Center verbinden",
+        "description": "Gib die IP-Adresse der PS5 und den API-Port der App ein (Standard: 8086).",
+        "data": {
+          "host": "IP-Adresse",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung zur App auf dieser IP/diesem Port möglich."
+    },
+    "abort": {
+      "already_configured": "Diese Konsole ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Abfrageintervall",
+        "data": {
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cpu_temperature": { "name": "CPU-Temperatur" },
+      "soc_temperature": { "name": "SoC-Temperatur" },
+      "gpu_temperature": { "name": "Grafikeinheit-Temperatur" },
+      "hottest_temperature": { "name": "Höchste Temperatur" },
+      "cpu_load": { "name": "CPU-Auslastung" },
+      "soc_power": { "name": "SoC-Leistung" },
+      "cpu_frequency": { "name": "CPU-Taktfrequenz" },
+      "fan_duty": { "name": "Lüfterdrehzahl" },
+      "fan_target_duty": { "name": "Lüfter-Zieldrehzahl" },
+      "fan_threshold": { "name": "Lüfter-Schwellwert" },
+      "target_temperature": { "name": "Zieltemperatur" },
+      "average_temperature": { "name": "Durchschnittstemperatur" },
+      "cooling_profile": { "name": "Kühlprofil" },
+      "game_title": { "name": "Laufender Titel" },
+      "game_state": { "name": "Spielstatus" }
+    },
+    "binary_sensor": {
+      "warning_active": { "name": "Warnung aktiv" },
+      "safety_active": { "name": "Sicherheitsabschaltung aktiv" },
+      "cpu_warning": { "name": "CPU-Warnung" },
+      "soc_warning": { "name": "SoC-Warnung" },
+      "night_mode_active": { "name": "Nachtmodus aktiv" },
+      "fan_available": { "name": "Lüftersensor verfügbar" },
+      "game_running": { "name": "Spiel läuft" }
+    }
+  }
+}

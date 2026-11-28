@@ -1,0 +1,12 @@
+services:
+  homeassistant:
+    container_name: ha_ps5_test
+    image: homeassistant/home-assistant:stable
+    restart: unless-stopped
+    ports:
+      - "8123:8123"
+    volumes:
+      - ./ha_config:/config
+      - ./custom_components/ps5_cooling_center:/config/custom_components/ps5_cooling_center
+    environment:
+      - TZ=Europe/Berlin
