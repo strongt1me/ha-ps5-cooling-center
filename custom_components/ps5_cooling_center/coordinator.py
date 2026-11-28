@@ -36,6 +36,17 @@ class Ps5CoolingCenterClient:
             response.raise_for_status()
             return await response.json()
 
+    async def async_get_bytes(
+        self, path: str, params: dict[str, str]
+    ) -> tuple[bytes, str] | None:
+        """Body and content type, or None when the app has nothing there (404)."""
+        async with asyncio.timeout(REQUEST_TIMEOUT_S):
+            response = await self._session.get(self._base + path, params=params)
+            if response.status == 404:
+                return None
+            response.raise_for_status()
+            return await response.read(), response.content_type
+
     async def async_get_status(self) -> dict[str, Any]:
         return await self.async_get(STATUS_PATH)
 

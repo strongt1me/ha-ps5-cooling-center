@@ -4,6 +4,8 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -41,6 +43,16 @@ class Ps5CoolingCenterEntity(CoordinatorEntity[Ps5CoolingCenterCoordinator]):
             hw_version=system.get("model"),
             sw_version=system.get("firmware_version"),
         )
+
+    def _cover_picture(self, cover_key: str) -> str | None:
+        """The proxied picture URL of one of our cover image entities, if it shows one."""
+        entity_id = er.async_get(self.hass).async_get_entity_id(
+            "image", DOMAIN, f"{self._entry.entry_id}_{cover_key}"
+        )
+        state = self.hass.states.get(entity_id) if entity_id else None
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return None
+        return state.attributes.get("entity_picture")
 
     def _apply_fixed_name(self, platform: str, translation_key: str) -> None:
         names = self.coordinator.entity_names

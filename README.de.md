@@ -34,6 +34,12 @@ JSON-API an, die die App auf der Konsole bereits bereitstellt
   (alle 5 Minuten aktualisiert). Läuft schon ein anderes Spiel, lehnt die
   App ab und sagt warum – ein laufendes Spiel wird aus Home Assistant nie
   beendet, damit kein ungesicherter Fortschritt verloren geht.
+- **Spiel-Cover**: zwei Bild-Entitäten, *Cover gewähltes Spiel* und *Cover
+  laufendes Spiel*; dieselben Cover erscheinen als Bild bei *Spiel zum
+  Starten* und *Laufender Titel*. Home Assistant holt sie bei der App ab und
+  reicht sie weiter, daher sind sie auch von unterwegs zu sehen. Ein Cover
+  gibt es nur für Spiele aus der Spieleliste der App; die Auswahlliste selbst
+  kann keine Bilder zeigen.
 - **Binäre Sensoren**: Warnung aktiv, Sicherheitsabschaltung aktiv,
   CPU-/SoC-Warnung, Nachtmodus aktiv, Lüftersensor verfügbar, Spiel läuft.
 - Einrichtung über die Benutzeroberfläche (kein YAML nötig): IP-Adresse

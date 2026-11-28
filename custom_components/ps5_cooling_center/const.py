@@ -11,6 +11,7 @@ SYSTEM_PATH = "/api/v1/system"
 PAYLOADS_PATH = "/api/v1/payloads"
 LIBRARY_PATH = "/api/v1/library"
 LAUNCH_PATH = "/api/v1/library/launch"
+COVER_PATH = "/api/v1/library/cover"
 
 # Polled less often than the status: (path, seconds between fetches)
 SLOW_SOURCES = {

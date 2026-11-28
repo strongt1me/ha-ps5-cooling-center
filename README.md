@@ -32,6 +32,11 @@ serves on the console (`GET /api/v1/status`, default port `8086`).
   The list holds every game the app can start (refreshed every 5 minutes).
   While another game runs, the app refuses and says why — a running game is
   never closed from Home Assistant, so no unsaved progress is lost.
+- **Game covers**: two image entities, *Cover of chosen game* and *Cover of
+  running game*; the same covers appear as the picture of *Game to start*
+  and *Running title*. Home Assistant fetches them from the app and passes
+  them on, so they also show away from home. Only games of the app's game
+  list have a cover; the selection dropdown itself cannot show pictures.
 - **Binary sensors**: warning active, safety shutdown active, CPU/SoC
   warning, night mode active, fan sensor available, game running.
 - Config flow (UI-based setup, no YAML needed): enter the console's IP

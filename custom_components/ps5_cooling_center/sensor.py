@@ -389,6 +389,12 @@ class Ps5CoolingCenterSensor(Ps5CoolingCenterEntity, SensorEntity):
         return self.entity_description.value_fn(self.coordinator.data)
 
     @property
+    def entity_picture(self) -> str | None:
+        if self.entity_description.key == "game_title":
+            return self._cover_picture("cover_running")
+        return None
+
+    @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         key = self.entity_description.key
         if key == "running_payloads":

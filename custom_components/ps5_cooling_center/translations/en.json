@@ -93,6 +93,10 @@
     "select": {
       "game_to_start": { "name": "Game to start" }
     },
+    "image": {
+      "cover_selected": { "name": "Cover of chosen game" },
+      "cover_running": { "name": "Cover of running game" }
+    },
     "binary_sensor": {
       "warning_active": { "name": "Warning active" },
       "safety_active": { "name": "Safety shutdown active" },
