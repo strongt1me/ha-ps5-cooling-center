@@ -101,7 +101,8 @@ class Ps5CoolingCenterBinarySensor(Ps5CoolingCenterEntity, BinarySensorEntity):
         super().__init__(coordinator, entry)
         self.entity_description = description
         self._attr_unique_id = f"{entry.entry_id}_{description.key}"
+        self._apply_fixed_name("binary_sensor", description.translation_key)
 
     @property
     def is_on(self) -> bool | None:
-        return get_path(self.coordinator.data, self.entity_description.path)
+        return get_path(self.coordinator.data.get("app"), self.entity_description.path)

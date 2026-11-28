@@ -11,7 +11,7 @@ from .const import DOMAIN
 from .coordinator import Ps5CoolingCenterCoordinator
 
 
-def get_path(data: dict[str, Any], path: tuple[str, ...]) -> Any:
+def get_path(data: dict[str, Any] | None, path: tuple[str, ...]) -> Any:
     """Walk a nested dict, returning None if any key along the way is missing."""
     node: Any = data
     for key in path:
@@ -25,6 +25,7 @@ class Ps5CoolingCenterEntity(CoordinatorEntity[Ps5CoolingCenterCoordinator]):
     """Base entity tied to one PS5 console's config entry."""
 
     _attr_has_entity_name = True
+    _requires_app = True
 
     def __init__(
         self, coordinator: Ps5CoolingCenterCoordinator, entry: ConfigEntry
@@ -37,3 +38,14 @@ class Ps5CoolingCenterEntity(CoordinatorEntity[Ps5CoolingCenterCoordinator]):
             manufacturer="strongt1me",
             model="PS5 Cooling and System Center",
         )
+
+    def _apply_fixed_name(self, platform: str, translation_key: str) -> None:
+        names = self.coordinator.entity_names
+        if names and (name := names.get(platform, {}).get(translation_key)):
+            self._attr_name = name
+
+    @property
+    def available(self) -> bool:
+        if not super().available:
+            return False
+        return not self._requires_app or self.coordinator.data.get("app") is not None

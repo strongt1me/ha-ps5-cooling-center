@@ -8,8 +8,20 @@ from homeassistant.config_entries import ConfigFlow, ConfigEntry, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_PORT, CONF_SCAN_INTERVAL
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
-from .const import DEFAULT_PORT, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import (
+    CONF_LANGUAGE,
+    DEFAULT_PORT,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    LANGUAGE_AUTO,
+    LANGUAGES,
+)
 from .coordinator import Ps5CoolingCenterClient
 
 STEP_USER_SCHEMA = vol.Schema(
@@ -38,9 +50,14 @@ class Ps5CoolingCenterConfigFlow(ConfigFlow, domain=DOMAIN):
             self._async_abort_entries_match({CONF_HOST: host, CONF_PORT: port})
 
             client = Ps5CoolingCenterClient(self.hass, host, port)
-            try:
-                await client.async_get_status()
-            except Exception:  # noqa: BLE001 - any failure means "not reachable"
+            reachable = await client.async_get_ddp() is not None
+            if not reachable:
+                try:
+                    await client.async_get_status()
+                    reachable = True
+                except Exception:  # noqa: BLE001 - any failure means "not reachable"
+                    pass
+            if not reachable:
                 errors["base"] = "cannot_connect"
             else:
                 return self.async_create_entry(
@@ -70,14 +87,23 @@ class Ps5CoolingCenterOptionsFlow(OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(data=user_input)
 
-        current = self._config_entry.options.get(
-            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
-        )
+        options = self._config_entry.options
         schema = vol.Schema(
             {
-                vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
-                    int, vol.Range(min=2, max=300)
-                )
+                vol.Required(
+                    CONF_SCAN_INTERVAL,
+                    default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+                ): vol.All(int, vol.Range(min=2, max=300)),
+                vol.Required(
+                    CONF_LANGUAGE,
+                    default=options.get(CONF_LANGUAGE, LANGUAGE_AUTO),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=LANGUAGES,
+                        translation_key=CONF_LANGUAGE,
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

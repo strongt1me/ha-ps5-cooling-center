@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "PS5 Cooling and System Center verbinden",
-        "description": "Gib die IP-Adresse der PS5 und den API-Port der App ein (Standard: 8086).",
+        "description": "Gib die IP-Adresse der PS5 und den API-Port der App ein (Standard: 8086). Die Konsole wird auch erkannt, wenn die App gerade nicht läuft.",
         "data": {
           "host": "IP-Adresse",
           "port": "Port"
@@ -11,7 +11,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Keine Verbindung zur App auf dieser IP/diesem Port möglich."
+      "cannot_connect": "Unter dieser Adresse antworten weder die Konsole noch die App."
     },
     "abort": {
       "already_configured": "Diese Konsole ist bereits eingerichtet."
@@ -20,15 +20,42 @@
   "options": {
     "step": {
       "init": {
-        "title": "Abfrageintervall",
+        "title": "Einstellungen",
         "data": {
-          "scan_interval": "Abfrageintervall (Sekunden)"
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "language": "Sprache der Entitätsnamen"
+        },
+        "data_description": {
+          "language": "„Automatisch“ folgt der Sprache von Home Assistant. Zustände wie „An“/„Ruhemodus“ zeigt Home Assistant immer in der Sprache deines Profils."
         }
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automatisch (wie Home Assistant)",
+        "de": "Deutsch",
+        "en": "English"
       }
     }
   },
   "entity": {
     "sensor": {
+      "power_state": {
+        "name": "Konsolenzustand",
+        "state": {
+          "on": "An",
+          "standby": "Ruhemodus",
+          "off": "Aus / nicht erreichbar"
+        },
+        "state_attributes": {
+          "host_name": { "name": "Konsolenname" },
+          "host_id": { "name": "Konsolenkennung" },
+          "system_version": { "name": "Systemversion" },
+          "running_app_title_id": { "name": "Titel-ID" }
+        }
+      },
       "cpu_temperature": { "name": "CPU-Temperatur" },
       "soc_temperature": { "name": "SoC-Temperatur" },
       "gpu_temperature": { "name": "Grafikeinheit-Temperatur" },
@@ -53,6 +80,11 @@
       "night_mode_active": { "name": "Nachtmodus aktiv" },
       "fan_available": { "name": "Lüftersensor verfügbar" },
       "game_running": { "name": "Spiel läuft" }
+    },
+    "button": {
+      "standby": { "name": "Ruhemodus" },
+      "power_off": { "name": "Ausschalten" },
+      "restart": { "name": "Neustart" }
     }
   }
 }

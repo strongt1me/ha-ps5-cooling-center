@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to PS5 Cooling and System Center",
-        "description": "Enter the PS5's IP address and the app's API port (default: 8086).",
+        "description": "Enter the PS5's IP address and the app's API port (default: 8086). The console is detected even while the app is not running.",
         "data": {
           "host": "IP address",
           "port": "Port"
@@ -11,7 +11,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Could not reach the app on that IP/port."
+      "cannot_connect": "Neither the console nor the app answers at this address."
     },
     "abort": {
       "already_configured": "This console is already configured."
@@ -20,15 +20,42 @@
   "options": {
     "step": {
       "init": {
-        "title": "Poll interval",
+        "title": "Settings",
         "data": {
-          "scan_interval": "Poll interval (seconds)"
+          "scan_interval": "Poll interval (seconds)",
+          "language": "Language of entity names"
+        },
+        "data_description": {
+          "language": "\"Automatic\" follows Home Assistant's language. States such as \"On\"/\"Rest mode\" are always shown in your profile's language by Home Assistant."
         }
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automatic (same as Home Assistant)",
+        "de": "Deutsch",
+        "en": "English"
       }
     }
   },
   "entity": {
     "sensor": {
+      "power_state": {
+        "name": "Console state",
+        "state": {
+          "on": "On",
+          "standby": "Rest mode",
+          "off": "Off / unreachable"
+        },
+        "state_attributes": {
+          "host_name": { "name": "Console name" },
+          "host_id": { "name": "Console ID" },
+          "system_version": { "name": "System version" },
+          "running_app_title_id": { "name": "Title ID" }
+        }
+      },
       "cpu_temperature": { "name": "CPU temperature" },
       "soc_temperature": { "name": "SoC temperature" },
       "gpu_temperature": { "name": "GPU temperature" },
@@ -53,6 +80,11 @@
       "night_mode_active": { "name": "Night mode active" },
       "fan_available": { "name": "Fan sensor available" },
       "game_running": { "name": "Game running" }
+    },
+    "button": {
+      "standby": { "name": "Rest mode" },
+      "power_off": { "name": "Power off" },
+      "restart": { "name": "Restart" }
     }
   }
 }
