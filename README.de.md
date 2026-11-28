@@ -25,6 +25,15 @@ JSON-API an, die die App auf der Konsole bereits bereitstellt
   CPU-Auslastung, Lüfterdrehzahl (gemessen + Ziel), SoC-Leistung,
   CPU-Taktfrequenz, Kühlprofil, laufender Titel/Spielstatus,
   Durchschnitts- und Zieltemperatur.
+- **Weitere Sensoren**: Bildrate, GPU-Takt, Leistung (GPU, gesamt), letzter
+  Start, freier Speicher (intern, M.2, usb0), laufende Payloads (mit Namen)
+  und als Diagnose IP-Adresse, WLAN-Signal, Firmware und App-Version. Die
+  Geräteseite zeigt Konsolenmodell und Firmware.
+- **Spiel starten**: unter *Spiel zum Starten* auswählen, dann *Spiel
+  starten* drücken. Die Liste enthält jedes Spiel, das die App starten kann
+  (alle 5 Minuten aktualisiert). Läuft schon ein anderes Spiel, lehnt die
+  App ab und sagt warum – ein laufendes Spiel wird aus Home Assistant nie
+  beendet, damit kein ungesicherter Fortschritt verloren geht.
 - **Binäre Sensoren**: Warnung aktiv, Sicherheitsabschaltung aktiv,
   CPU-/SoC-Warnung, Nachtmodus aktiv, Lüftersensor verfügbar, Spiel läuft.
 - Einrichtung über die Benutzeroberfläche (kein YAML nötig): IP-Adresse
@@ -76,6 +85,9 @@ Standard `8086`).
 - Rein lokale Abfrage, keine Cloud, keine Zugangsdaten. Die API der
   PS5-App hat keine Authentifizierung — deshalb nur in einem
   vertrauenswürdigen lokalen Netzwerk verwenden.
+- *Bildrate* bleibt unbekannt, solange die FPS-Messung in der App
+  ausgeschaltet ist, und *Leistung* auf Konsolen, auf denen die App sie
+  nicht lesen kann.
 - Wenn Temperatur-/Lüfter-Entitäten als „nicht verfügbar“ erscheinen,
   läuft die App auf der Konsole wahrscheinlich nicht, oder die Sensoren
   lassen sich auf dieser Konsole/Firmware nicht auslesen (dieselben
@@ -87,6 +99,11 @@ Den Konsolenzustand fragt die Integration nach dem Nachrichtenformat von
 [ps5-mqtt](https://github.com/FunkeyFlo/ps5-mqtt) (FunkeyFlo, andrew-codes)
 und [playactor](https://github.com/dhleong/playactor) (dhleong) ab, beide
 MIT. Es wurde kein Code übernommen; die Python-Umsetzung ist eigenständig.
+
+Welche Systemwerte, der Spielstart und die Payload-Liste angeboten werden,
+ist angeregt von [ps5-homeassistant](https://github.com/Marice/ps5-homeassistant)
+von Marice (GPL-3.0). Code wurde daraus nicht übernommen: Alles hier liest
+die eigene API der App PS5 Cooling and System Center.
 
 ## Lizenz
 

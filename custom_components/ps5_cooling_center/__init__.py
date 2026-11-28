@@ -11,7 +11,12 @@ from homeassistant.core import HomeAssistant
 from .const import CONF_LANGUAGE, DEFAULT_SCAN_INTERVAL, DOMAIN, LANGUAGE_AUTO
 from .coordinator import Ps5CoolingCenterClient, Ps5CoolingCenterCoordinator
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
+PLATFORMS: list[Platform] = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.SELECT,
+]
 
 
 def _load_entity_names(language: str) -> dict[str, dict[str, str]]:

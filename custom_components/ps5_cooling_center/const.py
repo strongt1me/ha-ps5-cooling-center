@@ -7,6 +7,17 @@ DEFAULT_SCAN_INTERVAL = 10
 
 STATUS_PATH = "/api/v1/status"
 POWER_PATH = "/api/v1/power"
+SYSTEM_PATH = "/api/v1/system"
+PAYLOADS_PATH = "/api/v1/payloads"
+LIBRARY_PATH = "/api/v1/library"
+LAUNCH_PATH = "/api/v1/library/launch"
+
+# Polled less often than the status: (path, seconds between fetches)
+SLOW_SOURCES = {
+    "system": (SYSTEM_PATH, 60),
+    "payloads": (PAYLOADS_PATH, 30),
+    "library": (LIBRARY_PATH, 300),
+}
 
 DDP_PORT = 9302
 DDP_PROTOCOL_VERSION = "00030010"

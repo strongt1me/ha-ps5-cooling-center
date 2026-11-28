@@ -24,6 +24,14 @@ serves on the console (`GET /api/v1/status`, default port `8086`).
   fan speed (measured + target), SoC power, CPU frequency, cooling
   profile, currently running game title/state, average and target
   temperature.
+- **More sensors**: frame rate, GPU clock, power (GPU, total), last boot,
+  free space (internal, M.2, usb0), running payloads (with their names),
+  and as diagnostics IP address, Wi-Fi signal, firmware and app version.
+  The device page shows the console model and firmware.
+- **Start a game**: choose it in *Game to start*, then press *Start game*.
+  The list holds every game the app can start (refreshed every 5 minutes).
+  While another game runs, the app refuses and says why — a running game is
+  never closed from Home Assistant, so no unsaved progress is lost.
 - **Binary sensors**: warning active, safety shutdown active, CPU/SoC
   warning, night mode active, fan sensor available, game running.
 - Config flow (UI-based setup, no YAML needed): enter the console's IP
@@ -78,6 +86,8 @@ Center" → enter the PS5's IP address (and port, default `8086`).
   integration.
 - Local polling only — no cloud, no credentials. The PS5 app's API has no
   authentication, so only expose it on a trusted local network.
+- *Frame rate* stays unknown while the app's frame-rate measurement is
+  switched off, and *Power* on consoles where the app cannot read it.
 - If temperature/fan entities show as unavailable, the console-side app
   is probably not running, or sensors could not be read on this
   particular console/firmware (same caveats as in the app itself).
@@ -88,6 +98,11 @@ The console-state query follows the discovery message format used by
 [ps5-mqtt](https://github.com/FunkeyFlo/ps5-mqtt) by FunkeyFlo and
 andrew-codes and [playactor](https://github.com/dhleong/playactor) by dhleong
 (both MIT). No code was copied; the Python implementation is our own.
+
+Which system values, the game start and the payload list to offer was
+inspired by [ps5-homeassistant](https://github.com/Marice/ps5-homeassistant)
+by Marice (GPL-3.0). No code was taken from it: everything here reads the
+PS5 Cooling and System Center app's own API.
 
 ## License
 

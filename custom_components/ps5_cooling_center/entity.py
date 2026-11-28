@@ -32,11 +32,14 @@ class Ps5CoolingCenterEntity(CoordinatorEntity[Ps5CoolingCenterCoordinator]):
     ) -> None:
         super().__init__(coordinator)
         self._entry = entry
+        system = (coordinator.data or {}).get("system") or {}
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
             manufacturer="strongt1me",
             model="PS5 Cooling and System Center",
+            hw_version=system.get("model"),
+            sw_version=system.get("firmware_version"),
         )
 
     def _apply_fixed_name(self, platform: str, translation_key: str) -> None:

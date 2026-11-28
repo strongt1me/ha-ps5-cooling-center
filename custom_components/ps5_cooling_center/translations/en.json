@@ -70,7 +70,28 @@
       "average_temperature": { "name": "Average temperature" },
       "cooling_profile": { "name": "Cooling profile" },
       "game_title": { "name": "Running title" },
-      "game_state": { "name": "Game state" }
+      "game_state": { "name": "Game state" },
+      "frame_rate": { "name": "Frame rate" },
+      "gpu_clock": { "name": "GPU clock" },
+      "power_live": { "name": "Power" },
+      "gpu_power": { "name": "GPU power" },
+      "last_boot": { "name": "Last boot" },
+      "free_space_internal": { "name": "Free space internal" },
+      "free_space_extended": { "name": "Free space M.2" },
+      "free_space_usb": { "name": "Free space usb0" },
+      "running_payloads": {
+        "name": "Running payloads",
+        "state_attributes": {
+          "payloads": { "name": "Payloads" }
+        }
+      },
+      "ip_address": { "name": "IP address" },
+      "wifi_signal": { "name": "Wi-Fi signal" },
+      "firmware": { "name": "Firmware" },
+      "app_version": { "name": "App version" }
+    },
+    "select": {
+      "game_to_start": { "name": "Game to start" }
     },
     "binary_sensor": {
       "warning_active": { "name": "Warning active" },
@@ -84,7 +105,13 @@
     "button": {
       "standby": { "name": "Rest mode" },
       "power_off": { "name": "Power off" },
-      "restart": { "name": "Restart" }
+      "restart": { "name": "Restart" },
+      "start_game": { "name": "Start game" }
+    }
+  },
+  "exceptions": {
+    "no_game_selected": {
+      "message": "Choose a game under \"Game to start\" first."
     }
   }
 }

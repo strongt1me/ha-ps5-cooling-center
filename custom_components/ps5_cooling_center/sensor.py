@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -14,7 +15,9 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE,
+    EntityCategory,
     UnitOfFrequency,
+    UnitOfInformation,
     UnitOfPower,
     UnitOfTemperature,
 )
@@ -55,6 +58,37 @@ def _app(
 
 def _tenths(value: Any) -> float:
     return round(value / 10, 1)
+
+
+def _system(path: tuple[str, ...]) -> Callable[[Data], Any]:
+    return lambda data: get_path(data.get("system"), path)
+
+
+def _free_space(mount: str) -> Callable[[Data], Any]:
+    def value(data: Data) -> Any:
+        for volume in get_path(data.get("system"), ("volumes",)) or []:
+            if volume.get("path") == mount:
+                return volume.get("free_bytes")
+        return None
+
+    return value
+
+
+def _last_boot(data: Data) -> datetime | None:
+    uptime = get_path(data.get("system"), ("uptime_sec",))
+    fetched = data.get("system_fetched")
+    if uptime is None or fetched is None:
+        return None
+    return (fetched - timedelta(seconds=uptime)).replace(second=0, microsecond=0)
+
+
+def _wifi_signal(data: Data) -> Any:
+    network = get_path(data.get("system"), ("network",)) or {}
+    return network.get("signal_pct") if network.get("kind") == "wlan" else None
+
+
+def _running_payloads(data: Data) -> int | None:
+    return get_path(data.get("payloads"), ("count",))
 
 
 def _power_state(data: Data) -> str:
@@ -205,6 +239,118 @@ SENSORS: tuple[Ps5SensorEntityDescription, ...] = (
         icon="mdi:controller-classic",
         entity_registry_enabled_default=False,
     ),
+    Ps5SensorEntityDescription(
+        key="frame_rate",
+        translation_key="frame_rate",
+        value_fn=_app(("fps", "fps"), ("fps", "valid")),
+        native_unit_of_measurement="fps",
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:monitor-eye",
+    ),
+    Ps5SensorEntityDescription(
+        key="gpu_clock",
+        translation_key="gpu_clock",
+        value_fn=_app(("load", "clocks", "gfx_mhz")),
+        device_class=SensorDeviceClass.FREQUENCY,
+        native_unit_of_measurement=UnitOfFrequency.MEGAHERTZ,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    Ps5SensorEntityDescription(
+        key="power_live",
+        translation_key="power_live",
+        value_fn=_app(("power", "live_w"), ("power", "valid")),
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+    ),
+    Ps5SensorEntityDescription(
+        key="gpu_power",
+        translation_key="gpu_power",
+        value_fn=_app(("power", "gpu_w"), ("power", "valid")),
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        entity_registry_enabled_default=False,
+    ),
+    Ps5SensorEntityDescription(
+        key="last_boot",
+        translation_key="last_boot",
+        value_fn=_last_boot,
+        device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+    Ps5SensorEntityDescription(
+        key="free_space_internal",
+        translation_key="free_space_internal",
+        value_fn=_free_space("/user"),
+        device_class=SensorDeviceClass.DATA_SIZE,
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.GIGABYTES,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:harddisk",
+    ),
+    Ps5SensorEntityDescription(
+        key="free_space_extended",
+        translation_key="free_space_extended",
+        value_fn=_free_space("/mnt/ext1"),
+        device_class=SensorDeviceClass.DATA_SIZE,
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.GIGABYTES,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:harddisk-plus",
+    ),
+    Ps5SensorEntityDescription(
+        key="free_space_usb",
+        translation_key="free_space_usb",
+        value_fn=_free_space("/mnt/usb0"),
+        device_class=SensorDeviceClass.DATA_SIZE,
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.GIGABYTES,
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:usb-flash-drive",
+    ),
+    Ps5SensorEntityDescription(
+        key="running_payloads",
+        translation_key="running_payloads",
+        value_fn=_running_payloads,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:application-cog",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    Ps5SensorEntityDescription(
+        key="ip_address",
+        translation_key="ip_address",
+        value_fn=_system(("network", "ip")),
+        icon="mdi:ip-network",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    Ps5SensorEntityDescription(
+        key="wifi_signal",
+        translation_key="wifi_signal",
+        value_fn=_wifi_signal,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:wifi",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    Ps5SensorEntityDescription(
+        key="firmware",
+        translation_key="firmware",
+        value_fn=_system(("firmware_version",)),
+        icon="mdi:chip",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    Ps5SensorEntityDescription(
+        key="app_version",
+        translation_key="app_version",
+        value_fn=_system(("app_version",)),
+        icon="mdi:information-outline",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
 )
 
 
@@ -244,7 +390,11 @@ class Ps5CoolingCenterSensor(Ps5CoolingCenterEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
-        if self.entity_description.key != "power_state":
+        key = self.entity_description.key
+        if key == "running_payloads":
+            payloads = get_path(self.coordinator.data.get("payloads"), ("payloads",)) or []
+            return {"payloads": sorted(p.get("name", "?") for p in payloads)}
+        if key != "power_state":
             return None
         console = self.coordinator.data.get("console") or {}
         return {

@@ -10,11 +10,13 @@ from homeassistant.components.button import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import DOMAIN, LAUNCH_PATH, POWER_PATH
 from .coordinator import Ps5CoolingCenterCoordinator
 from .entity import Ps5CoolingCenterEntity
+from .select import launchable_games
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -53,8 +55,13 @@ async def async_setup_entry(
 ) -> None:
     coordinator: Ps5CoolingCenterCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
-        Ps5CoolingCenterButton(coordinator, entry, description)
-        for description in BUTTONS
+        [
+            *(
+                Ps5CoolingCenterButton(coordinator, entry, description)
+                for description in BUTTONS
+            ),
+            Ps5StartGameButton(coordinator, entry),
+        ]
     )
 
 
@@ -75,5 +82,34 @@ class Ps5CoolingCenterButton(Ps5CoolingCenterEntity, ButtonEntity):
         self._apply_fixed_name("button", description.translation_key)
 
     async def async_press(self) -> None:
-        await self.coordinator.client.async_power(self.entity_description.action)
+        await self.coordinator.client.async_post(
+            POWER_PATH, {"action": self.entity_description.action}
+        )
+        await self.coordinator.async_request_refresh()
+
+
+class Ps5StartGameButton(Ps5CoolingCenterEntity, ButtonEntity):
+    """Starts the game chosen in the select; the app refuses while another game runs."""
+
+    _attr_translation_key = "start_game"
+    _attr_icon = "mdi:play-circle"
+
+    def __init__(
+        self, coordinator: Ps5CoolingCenterCoordinator, entry: ConfigEntry
+    ) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{entry.entry_id}_start_game"
+        self._apply_fixed_name("button", "start_game")
+
+    @property
+    def available(self) -> bool:
+        return super().available and bool(launchable_games(self.coordinator.data))
+
+    async def async_press(self) -> None:
+        title_id = self.coordinator.selected_game_id
+        if title_id not in launchable_games(self.coordinator.data).values():
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="no_game_selected"
+            )
+        await self.coordinator.client.async_post(LAUNCH_PATH, {"id": title_id})
         await self.coordinator.async_request_refresh()

@@ -70,7 +70,28 @@
       "average_temperature": { "name": "Durchschnittstemperatur" },
       "cooling_profile": { "name": "Kühlprofil" },
       "game_title": { "name": "Laufender Titel" },
-      "game_state": { "name": "Spielstatus" }
+      "game_state": { "name": "Spielstatus" },
+      "frame_rate": { "name": "Bildrate" },
+      "gpu_clock": { "name": "GPU-Takt" },
+      "power_live": { "name": "Leistung" },
+      "gpu_power": { "name": "GPU-Leistung" },
+      "last_boot": { "name": "Letzter Start" },
+      "free_space_internal": { "name": "Freier Speicher intern" },
+      "free_space_extended": { "name": "Freier Speicher M.2" },
+      "free_space_usb": { "name": "Freier Speicher usb0" },
+      "running_payloads": {
+        "name": "Laufende Payloads",
+        "state_attributes": {
+          "payloads": { "name": "Payloads" }
+        }
+      },
+      "ip_address": { "name": "IP-Adresse" },
+      "wifi_signal": { "name": "WLAN-Signal" },
+      "firmware": { "name": "Firmware" },
+      "app_version": { "name": "App-Version" }
+    },
+    "select": {
+      "game_to_start": { "name": "Spiel zum Starten" }
     },
     "binary_sensor": {
       "warning_active": { "name": "Warnung aktiv" },
@@ -84,7 +105,13 @@
     "button": {
       "standby": { "name": "Ruhemodus" },
       "power_off": { "name": "Ausschalten" },
-      "restart": { "name": "Neustart" }
+      "restart": { "name": "Neustart" },
+      "start_game": { "name": "Spiel starten" }
+    }
+  },
+  "exceptions": {
+    "no_game_selected": {
+      "message": "Zuerst unter „Spiel zum Starten“ ein Spiel auswählen."
     }
   }
 }

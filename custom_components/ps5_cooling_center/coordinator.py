@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from datetime import timedelta
 from typing import Any
 
@@ -11,9 +12,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util import dt as dt_util
 
 from . import ddp
-from .const import POWER_PATH, POWER_STANDBY, STATUS_PATH
+from .const import POWER_STANDBY, SLOW_SOURCES, STATUS_PATH
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -28,20 +30,20 @@ class Ps5CoolingCenterClient:
         self.host = host
         self._base = f"http://{host}:{port}"
 
-    async def async_get_status(self) -> dict[str, Any]:
-        """Fetch /api/v1/status and return the parsed JSON body."""
+    async def async_get(self, path: str) -> dict[str, Any]:
         async with asyncio.timeout(REQUEST_TIMEOUT_S):
-            response = await self._session.get(self._base + STATUS_PATH)
+            response = await self._session.get(self._base + path)
             response.raise_for_status()
             return await response.json()
 
-    async def async_power(self, action: str) -> None:
-        """POST /api/v1/power; raises HomeAssistantError with the app's own message."""
+    async def async_get_status(self) -> dict[str, Any]:
+        return await self.async_get(STATUS_PATH)
+
+    async def async_post(self, path: str, payload: dict[str, Any]) -> None:
+        """POST to the app; raises HomeAssistantError with the app's own message."""
         try:
             async with asyncio.timeout(REQUEST_TIMEOUT_S):
-                response = await self._session.post(
-                    self._base + POWER_PATH, json={"action": action}
-                )
+                response = await self._session.post(self._base + path, json=payload)
                 if response.ok:
                     return
                 try:
@@ -58,7 +60,7 @@ class Ps5CoolingCenterClient:
 
 
 class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Polls the console's power state (DDP) and, when awake, the app's status."""
+    """Polls the console's power state (DDP) and, when awake, the app."""
 
     def __init__(
         self,
@@ -75,6 +77,9 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.client = client
         # Set only when the user picked a fixed language; None follows Home Assistant's.
         self.entity_names: dict[str, dict[str, str]] | None = None
+        self.selected_game_id: str | None = None
+        self._slow: dict[str, Any] = {}
+        self._slow_mono: dict[str, float] = {}
 
     async def _async_update_data(self) -> dict[str, Any]:
         console = await self.client.async_get_ddp()
@@ -85,4 +90,25 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 app = await self.client.async_get_status()
             except (ClientError, TimeoutError, ValueError) as err:
                 _LOGGER.debug("App-API nicht erreichbar: %s", err)
-        return {"console": console, "app": app}
+
+        if app is None:
+            self._slow.clear()
+            self._slow_mono.clear()
+        else:
+            await self._async_refresh_slow()
+
+        return {"console": console, "app": app, **self._slow}
+
+    async def _async_refresh_slow(self) -> None:
+        now = time.monotonic()
+        for key, (path, every_s) in SLOW_SOURCES.items():
+            last = self._slow_mono.get(key)
+            if last is not None and now - last < every_s:
+                continue
+            try:
+                self._slow[key] = await self.client.async_get(path)
+            except (ClientError, TimeoutError, ValueError) as err:
+                _LOGGER.debug("%s nicht lesbar: %s", path, err)
+                continue
+            self._slow_mono[key] = now
+            self._slow[f"{key}_fetched"] = dt_util.utcnow()
