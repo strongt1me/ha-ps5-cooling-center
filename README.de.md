@@ -91,9 +91,15 @@ Standard `8086`).
 - Rein lokale Abfrage, keine Cloud, keine Zugangsdaten. Die API der
   PS5-App hat keine Authentifizierung — deshalb nur in einem
   vertrauenswürdigen lokalen Netzwerk verwenden.
-- *Bildrate* bleibt unbekannt, solange die FPS-Messung in der App
-  ausgeschaltet ist, und *Leistung* auf Konsolen, auf denen die App sie
-  nicht lesen kann.
+- **CPU-Auslastung, Leistung, CPU-Taktfrequenz und Bildrate zeigen
+  „Unbekannt“**, bis zwei Messungen eingeschaltet sind, die die App ab Werk
+  aus hat: *Risikotelemetrie* (CPU-Auslastung, Leistung, Takte) und *Bilder
+  pro Sekunde* (Bildrate, nur mit einem Spiel im Vordergrund). Entweder in
+  der App (Seite System, Karte „Zusatzabfragen“, dann „Übernehmen“) oder mit
+  den beiden gleichnamigen Schaltern auf der Geräteseite in Home Assistant
+  (unter „Konfiguration“). Die Schalter ändern die Einstellung der App
+  selbst. Läuft in der App gerade eine zeitlich begrenzte Messung, lehnen sie
+  ab, damit deren automatische Rückstellung erhalten bleibt.
 - Wenn Temperatur-/Lüfter-Entitäten als „nicht verfügbar“ erscheinen,
   läuft die App auf der Konsole wahrscheinlich nicht, oder die Sensoren
   lassen sich auf dieser Konsole/Firmware nicht auslesen (dieselben

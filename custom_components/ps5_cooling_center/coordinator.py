@@ -50,11 +50,15 @@ class Ps5CoolingCenterClient:
     async def async_get_status(self) -> dict[str, Any]:
         return await self.async_get(STATUS_PATH)
 
-    async def async_post(self, path: str, payload: dict[str, Any]) -> None:
-        """POST to the app; raises HomeAssistantError with the app's own message."""
+    async def async_post(
+        self, path: str, payload: dict[str, Any], method: str = "POST"
+    ) -> None:
+        """Send to the app; raises HomeAssistantError with the app's own message."""
         try:
             async with asyncio.timeout(REQUEST_TIMEOUT_S):
-                response = await self._session.post(self._base + path, json=payload)
+                response = await self._session.request(
+                    method, self._base + path, json=payload
+                )
                 if response.ok:
                     return
                 try:
@@ -109,6 +113,11 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             await self._async_refresh_slow()
 
         return {"console": console, "app": app, **self._slow}
+
+    async def async_refresh_now(self, source: str) -> None:
+        """Fetch one of the slow sources at the next update instead of waiting its turn."""
+        self._slow_mono.pop(source, None)
+        await self.async_refresh()
 
     async def _async_refresh_slow(self) -> None:
         now = time.monotonic()

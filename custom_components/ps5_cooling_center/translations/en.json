@@ -97,6 +97,10 @@
       "cover_selected": { "name": "Cover of chosen game" },
       "cover_running": { "name": "Cover of running game" }
     },
+    "switch": {
+      "probe_risky": { "name": "Risk telemetry" },
+      "probe_fps": { "name": "Frames per second" }
+    },
     "binary_sensor": {
       "warning_active": { "name": "Warning active" },
       "safety_active": { "name": "Safety shutdown active" },
@@ -116,6 +120,9 @@
   "exceptions": {
     "no_game_selected": {
       "message": "Choose a game under \"Game to start\" first."
+    },
+    "probe_session_running": {
+      "message": "A timed measurement is running in the app ({seconds} s left). Try again afterwards – a change now would cancel its automatic reset."
     }
   }
 }

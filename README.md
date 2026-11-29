@@ -91,8 +91,14 @@ Center" → enter the PS5's IP address (and port, default `8086`).
   integration.
 - Local polling only — no cloud, no credentials. The PS5 app's API has no
   authentication, so only expose it on a trusted local network.
-- *Frame rate* stays unknown while the app's frame-rate measurement is
-  switched off, and *Power* on consoles where the app cannot read it.
+- **CPU load, power, CPU frequency and frame rate show "Unknown"** until
+  you switch on two measurements the app leaves off by default:
+  *Risk telemetry* (CPU load, power, clocks) and *Frames per second* (frame
+  rate, only with a game in front). Either in the app (System page, card
+  "Zusatzabfragen", then "Übernehmen") or with the two switches of the same
+  name on the device page in Home Assistant (under "Configuration"). The
+  switches change the app's own setting. While the app runs a timed
+  measurement session, they refuse, so its automatic reset is kept.
 - If temperature/fan entities show as unavailable, the console-side app
   is probably not running, or sensors could not be read on this
   particular console/firmware (same caveats as in the app itself).

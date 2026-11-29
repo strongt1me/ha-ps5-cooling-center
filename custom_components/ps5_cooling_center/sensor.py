@@ -154,6 +154,7 @@ SENSORS: tuple[Ps5SensorEntityDescription, ...] = (
         value_fn=_app(("load", "cpu_pct"), ("load", "cpu_valid")),
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
         icon="mdi:cpu-64-bit",
     ),
     Ps5SensorEntityDescription(
