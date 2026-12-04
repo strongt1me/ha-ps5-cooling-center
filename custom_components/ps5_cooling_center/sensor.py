@@ -37,6 +37,7 @@ class Ps5SensorEntityDescription(SensorEntityDescription):
 
     value_fn: Callable[[Data], Any]
     requires_app: bool = True
+    drive_field: tuple[str, str] | None = None
 
 
 def _app(
@@ -70,6 +71,23 @@ def _free_space(mount: str) -> Callable[[Data], Any]:
             if volume.get("path") == mount:
                 return volume.get("free_bytes")
         return None
+
+    return value
+
+
+def _drive(data: Data, field: str, wanted: str) -> dict[str, Any] | None:
+    for drive in get_path(data.get("drives"), ("drives",)) or []:
+        if drive.get(field) == wanted:
+            return drive
+    return None
+
+
+def _drive_temperature(field: str, wanted: str) -> Callable[[Data], Any]:
+    def value(data: Data) -> Any:
+        drive = _drive(data, field, wanted)
+        if drive is None or not drive.get("temp_valid"):
+            return None
+        return drive.get("temp_c")
 
     return value
 
@@ -315,6 +333,25 @@ SENSORS: tuple[Ps5SensorEntityDescription, ...] = (
         icon="mdi:usb-flash-drive",
     ),
     Ps5SensorEntityDescription(
+        key="m2_temperature",
+        translation_key="m2_temperature",
+        value_fn=_drive_temperature("kind", "m2_expansion"),
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        drive_field=("kind", "m2_expansion"),
+    ),
+    Ps5SensorEntityDescription(
+        key="usb_temperature",
+        translation_key="usb_temperature",
+        value_fn=_drive_temperature("mount", "/mnt/usb0"),
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+        drive_field=("mount", "/mnt/usb0"),
+    ),
+    Ps5SensorEntityDescription(
         key="running_payloads",
         translation_key="running_payloads",
         value_fn=_running_payloads,
@@ -398,6 +435,12 @@ class Ps5CoolingCenterSensor(Ps5CoolingCenterEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         key = self.entity_description.key
+        if self.entity_description.drive_field is not None:
+            drive = _drive(self.coordinator.data, *self.entity_description.drive_field)
+            if drive is None:
+                return None
+            # Why a drive shows no temperature: the app's own wording, e.g. "not_readable".
+            return {"source": drive.get("temp_sensor"), "note": drive.get("temp_note")}
         if key == "running_payloads":
             payloads = get_path(self.coordinator.data.get("payloads"), ("payloads",)) or []
             return {"payloads": sorted(p.get("name", "?") for p in payloads)}

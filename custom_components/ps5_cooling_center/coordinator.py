@@ -15,7 +15,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from . import ddp
-from .const import POWER_STANDBY, SLOW_SOURCES, STATUS_PATH
+from .const import POWER_STANDBY, PROBE_DRIVE, SLOW_SOURCES, STATUS_PATH
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -114,6 +114,10 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         return {"console": console, "app": app, **self._slow}
 
+    def _drive_probe_on(self) -> bool:
+        mask = (self._slow.get("config") or {}).get("probe_mask")
+        return mask is not None and bool(int(mask) & PROBE_DRIVE)
+
     async def async_refresh_now(self, source: str) -> None:
         """Fetch one of the slow sources at the next update instead of waiting its turn."""
         self._slow_mono.pop(source, None)
@@ -122,6 +126,11 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_refresh_slow(self) -> None:
         now = time.monotonic()
         for key, (path, every_s) in SLOW_SOURCES.items():
+            if key == "drives" and not self._drive_probe_on():
+                # Asking the drives is the app's opt-in; never do it behind its back.
+                self._slow.pop(key, None)
+                self._slow_mono.pop(key, None)
+                continue
             last = self._slow_mono.get(key)
             if last is not None and now - last < every_s:
                 continue

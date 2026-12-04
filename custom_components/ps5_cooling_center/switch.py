@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import CONFIG_PATH, DOMAIN, PROBE_FPS, PROBE_RISKY
+from .const import CONFIG_PATH, DOMAIN, PROBE_DRIVE, PROBE_FPS, PROBE_RISKY
 from .coordinator import Ps5CoolingCenterCoordinator
 from .entity import Ps5CoolingCenterEntity, get_path
 
@@ -33,6 +33,13 @@ SWITCHES: tuple[Ps5ProbeSwitchDescription, ...] = (
         translation_key="probe_risky",
         bit=PROBE_RISKY,
         icon="mdi:chip",
+        entity_category=EntityCategory.CONFIG,
+    ),
+    Ps5ProbeSwitchDescription(
+        key="probe_drive",
+        translation_key="probe_drive",
+        bit=PROBE_DRIVE,
+        icon="mdi:harddisk",
         entity_category=EntityCategory.CONFIG,
     ),
     Ps5ProbeSwitchDescription(

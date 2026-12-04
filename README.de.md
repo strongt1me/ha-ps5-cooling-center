@@ -40,6 +40,11 @@ JSON-API an, die die App auf der Konsole bereits bereitstellt
   reicht sie weiter, daher sind sie auch von unterwegs zu sehen. Ein Cover
   gibt es nur für Spiele aus der Spieleliste der App; die Auswahlliste selbst
   kann keine Bilder zeigen.
+- **Laufwerkstemperatur**: *M.2-Temperatur* (die eigene Messung der
+  M.2-Erweiterung) und, ab Werk ausgeblendet, *usb0-Temperatur* (viele
+  USB-Gehäuse melden keine). Braucht eingeschaltete *Laufwerkstelemetrie*,
+  siehe Hinweise. Die Attribute der Sensoren sagen, warum ein Laufwerk keinen
+  Wert hat.
 - **Binäre Sensoren**: Warnung aktiv, Sicherheitsabschaltung aktiv,
   CPU-/SoC-Warnung, Nachtmodus aktiv, Lüftersensor verfügbar, Spiel läuft.
 - Einrichtung über die Benutzeroberfläche (kein YAML nötig): IP-Adresse
@@ -100,6 +105,11 @@ Standard `8086`).
   (unter „Konfiguration“). Die Schalter ändern die Einstellung der App
   selbst. Läuft in der App gerade eine zeitlich begrenzte Messung, lehnen sie
   ab, damit deren automatische Rückstellung erhalten bleibt.
+- **Laufwerkstemperaturen** (M.2, usb0) brauchen einen dritten Schalter,
+  *Laufwerkstelemetrie* (App: dieselbe Karte). Damit fragt die App die
+  Laufwerke selbst ab. Die Integration liest die Laufwerke deshalb nur, solange
+  der Schalter in der App an ist, und höchstens einmal pro Minute; ist er aus,
+  bleiben die Sensoren unbekannt, und kein Laufwerk wird angefasst.
 - Wenn Temperatur-/Lüfter-Entitäten als „nicht verfügbar“ erscheinen,
   läuft die App auf der Konsole wahrscheinlich nicht, oder die Sensoren
   lassen sich auf dieser Konsole/Firmware nicht auslesen (dieselben

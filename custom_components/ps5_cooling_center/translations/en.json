@@ -79,6 +79,8 @@
       "free_space_internal": { "name": "Free space internal" },
       "free_space_extended": { "name": "Free space M.2" },
       "free_space_usb": { "name": "Free space usb0" },
+      "m2_temperature": { "name": "M.2 temperature" },
+      "usb_temperature": { "name": "usb0 temperature" },
       "running_payloads": {
         "name": "Running payloads",
         "state_attributes": {
@@ -99,6 +101,7 @@
     },
     "switch": {
       "probe_risky": { "name": "Risk telemetry" },
+      "probe_drive": { "name": "Drive telemetry" },
       "probe_fps": { "name": "Frames per second" }
     },
     "binary_sensor": {
