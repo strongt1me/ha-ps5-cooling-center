@@ -119,6 +119,11 @@ Standard `8086`).
   *USB-Laufwerkstemperatur* (Seite System, „Zusatzabfragen“); er ist ab Werk
   aus, und Home Assistant hat dafür bewusst keinen Schalter. Viele
   USB-Gehäuse melden gar keine Temperatur.
+- **App-Versionen:** erprobt mit App 2.5.2 und 2.5.3. Version 2.5.3 ändert
+  nur das Auswerfen von Laufwerken (die App hält es zurück, solange ein
+  laufendes Spiel das Laufwerk in seiner Sandbox hat); die API, die diese
+  Integration liest, ist dieselbe, nach einem Update der App ist also nichts
+  zu tun.
 - Wenn Temperatur-/Lüfter-Entitäten als „nicht verfügbar“ erscheinen,
   läuft die App auf der Konsole wahrscheinlich nicht, oder die Sensoren
   lassen sich auf dieser Konsole/Firmware nicht auslesen (dieselben

@@ -116,6 +116,10 @@ Center" → enter the PS5's IP address (and port, default `8086`).
   temperature* (System page, "Zusatzabfragen"); it is off by default and
   Home Assistant deliberately has no switch for it. Many USB enclosures
   report no temperature at all.
+- **App versions:** tested with app 2.5.2 and 2.5.3. Version 2.5.3 only
+  changes how the app ejects drives (it holds the eject back while a running
+  game has the drive in its sandbox); the API this integration reads is the
+  same, so nothing needs to be done after updating the app.
 - If temperature/fan entities show as unavailable, the console-side app
   is probably not running, or sensors could not be read on this
   particular console/firmware (same caveats as in the app itself).
