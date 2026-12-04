@@ -16,6 +16,11 @@ CONFIG_PATH = "/api/v1/config"
 
 DRIVES_PATH = "/api/v1/drives"
 
+# From this app version on, drive telemetry (bit 0x10) reads the M.2 only; USB drives are asked
+# only with the app's own USB bit (0x40). Before, 0x10 alone sent commands to USB drives, which
+# the app's developer suspects in a crash while ejecting - so older apps are never asked.
+MIN_DRIVE_APP_VERSION = (2, 5, 2)
+
 # Bits of the app's probe_mask (ps5tm.h): measurements the app leaves off by default.
 PROBE_RISKY = 0x08
 PROBE_DRIVE = 0x10

@@ -24,7 +24,14 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, POWER_OFF, POWER_ON, POWER_STANDBY
+from .const import (
+    DOMAIN,
+    MIN_DRIVE_APP_VERSION,
+    POWER_OFF,
+    POWER_ON,
+    POWER_STANDBY,
+    PROBE_DRIVE,
+)
 from .coordinator import Ps5CoolingCenterCoordinator
 from .entity import Ps5CoolingCenterEntity, get_path
 
@@ -38,6 +45,7 @@ class Ps5SensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[Data], Any]
     requires_app: bool = True
     drive_field: tuple[str, str] | None = None
+    absent_note: str = ""
 
 
 def _app(
@@ -340,6 +348,7 @@ SENSORS: tuple[Ps5SensorEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
         drive_field=("kind", "m2_expansion"),
+        absent_note="Kein M.2-Laufwerk erkannt.",
     ),
     Ps5SensorEntityDescription(
         key="usb_temperature",
@@ -350,6 +359,7 @@ SENSORS: tuple[Ps5SensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         entity_registry_enabled_default=False,
         drive_field=("mount", "/mnt/usb0"),
+        absent_note="An usb0 ist kein Laufwerk eingehängt.",
     ),
     Ps5SensorEntityDescription(
         key="running_payloads",
@@ -426,6 +436,28 @@ class Ps5CoolingCenterSensor(Ps5CoolingCenterEntity, SensorEntity):
     def native_value(self) -> Any:
         return self.entity_description.value_fn(self.coordinator.data)
 
+    def _drive_attributes(self) -> dict[str, Any] | None:
+        """Why a drive shows no temperature: the app's own wording, or ours when it said nothing."""
+        data = self.coordinator.data
+        drive = _drive(data, *self.entity_description.drive_field)
+        if drive is not None:
+            return {"source": drive.get("temp_sensor"), "note": drive.get("temp_note")}
+        if not self.coordinator.drives_allowed:
+            minimum = ".".join(str(n) for n in MIN_DRIVE_APP_VERSION)
+            return {
+                "source": "app_too_old",
+                "note": f"Laufwerke werden erst ab App {minimum} abgefragt.",
+            }
+        mask = get_path(data.get("config"), ("probe_mask",))
+        if mask is not None and not int(mask) & PROBE_DRIVE:
+            return {
+                "source": "telemetry_off",
+                "note": "Laufwerkstelemetrie ist in der App ausgeschaltet.",
+            }
+        if data.get("drives") is None:
+            return None
+        return {"source": "not_present", "note": self.entity_description.absent_note}
+
     @property
     def entity_picture(self) -> str | None:
         if self.entity_description.key == "game_title":
@@ -436,11 +468,7 @@ class Ps5CoolingCenterSensor(Ps5CoolingCenterEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         key = self.entity_description.key
         if self.entity_description.drive_field is not None:
-            drive = _drive(self.coordinator.data, *self.entity_description.drive_field)
-            if drive is None:
-                return None
-            # Why a drive shows no temperature: the app's own wording, e.g. "not_readable".
-            return {"source": drive.get("temp_sensor"), "note": drive.get("temp_note")}
+            return self._drive_attributes()
         if key == "running_payloads":
             payloads = get_path(self.coordinator.data.get("payloads"), ("payloads",)) or []
             return {"payloads": sorted(p.get("name", "?") for p in payloads)}

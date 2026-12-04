@@ -15,7 +15,13 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from . import ddp
-from .const import POWER_STANDBY, PROBE_DRIVE, SLOW_SOURCES, STATUS_PATH
+from .const import (
+    MIN_DRIVE_APP_VERSION,
+    POWER_STANDBY,
+    PROBE_DRIVE,
+    SLOW_SOURCES,
+    STATUS_PATH,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -114,6 +120,19 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         return {"console": console, "app": app, **self._slow}
 
+    @property
+    def app_version_text(self) -> str | None:
+        return (self._slow.get("system") or {}).get("app_version")
+
+    @property
+    def drives_allowed(self) -> bool:
+        """Only an app that keeps USB drives out of drive telemetry (2.5.2+) is asked about drives."""
+        try:
+            version = tuple(int(part) for part in (self.app_version_text or "").split("."))
+        except ValueError:
+            return False
+        return bool(version) and version >= MIN_DRIVE_APP_VERSION
+
     def _drive_probe_on(self) -> bool:
         mask = (self._slow.get("config") or {}).get("probe_mask")
         return mask is not None and bool(int(mask) & PROBE_DRIVE)
@@ -126,8 +145,8 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_refresh_slow(self) -> None:
         now = time.monotonic()
         for key, (path, every_s) in SLOW_SOURCES.items():
-            if key == "drives" and not self._drive_probe_on():
-                # Asking the drives is the app's opt-in; never do it behind its back.
+            if key == "drives" and not (self.drives_allowed and self._drive_probe_on()):
+                # Asking the drives is the app's opt-in, and only safe from app 2.5.2 on.
                 self._slow.pop(key, None)
                 self._slow_mono.pop(key, None)
                 continue

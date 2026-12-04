@@ -124,6 +124,9 @@
     "no_game_selected": {
       "message": "Zuerst unter „Spiel zum Starten“ ein Spiel auswählen."
     },
+    "app_too_old": {
+      "message": "Die Laufwerkstelemetrie lässt sich von hier erst ab App {minimum} einschalten (diese App: {version}). In älteren Versionen fragt sie auch USB-Laufwerke ab. Bitte zuerst die App aktualisieren."
+    },
     "probe_session_running": {
       "message": "In der App läuft gerade eine zeitlich begrenzte Messung (noch {seconds} s). Danach erneut versuchen – eine Änderung jetzt würde ihre automatische Rückstellung aufheben."
     }

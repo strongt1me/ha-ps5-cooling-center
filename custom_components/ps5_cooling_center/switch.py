@@ -17,7 +17,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import CONFIG_PATH, DOMAIN, PROBE_DRIVE, PROBE_FPS, PROBE_RISKY
+from .const import (
+    CONFIG_PATH,
+    DOMAIN,
+    MIN_DRIVE_APP_VERSION,
+    PROBE_DRIVE,
+    PROBE_FPS,
+    PROBE_RISKY,
+)
 from .coordinator import Ps5CoolingCenterCoordinator
 from .entity import Ps5CoolingCenterEntity, get_path
 
@@ -99,6 +106,19 @@ class Ps5ProbeSwitch(Ps5CoolingCenterEntity, SwitchEntity):
         await self._async_set(False)
 
     async def _async_set(self, on: bool) -> None:
+        if (
+            on
+            and self.entity_description.bit == PROBE_DRIVE
+            and not self.coordinator.drives_allowed
+        ):
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="app_too_old",
+                translation_placeholders={
+                    "version": self.coordinator.app_version_text or "?",
+                    "minimum": ".".join(str(n) for n in MIN_DRIVE_APP_VERSION),
+                },
+            )
         # Read afresh: the app's own page may have changed the mask since the last poll.
         try:
             config = await self.coordinator.client.async_get(CONFIG_PATH)

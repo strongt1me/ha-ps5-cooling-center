@@ -37,10 +37,10 @@ serves on the console (`GET /api/v1/status`, default port `8086`).
   and *Running title*. Home Assistant fetches them from the app and passes
   them on, so they also show away from home. Only games of the app's game
   list have a cover; the selection dropdown itself cannot show pictures.
-- **Drive temperature**: *M.2 temperature* (the M.2 expansion's own reading)
-  and, disabled by default, *usb0 temperature* (many USB enclosures report
-  none). Needs *Drive telemetry* switched on, see the notes. The sensors'
-  attributes say why a drive has no value.
+- **Drive temperature**: *M.2 temperature* (the M.2 expansion's own reading;
+  consoles without an M.2 show "Unknown") and, disabled by default, *usb0
+  temperature*. Needs app 2.5.2 or newer and *Drive telemetry* switched on,
+  see the notes. The sensors' attributes say why a drive has no value.
 - **Binary sensors**: warning active, safety shutdown active, CPU/SoC
   warning, night mode active, fan sensor available, game running.
 - Config flow (UI-based setup, no YAML needed): enter the console's IP
@@ -103,11 +103,19 @@ Center" → enter the PS5's IP address (and port, default `8086`).
   name on the device page in Home Assistant (under "Configuration"). The
   switches change the app's own setting. While the app runs a timed
   measurement session, they refuse, so its automatic reset is kept.
-- **Drive temperatures** (M.2, usb0) need a third switch, *Drive telemetry*
-  (app: same card). It makes the app ask the drives themselves. The
-  integration therefore reads the drives only while that switch is on in the
-  app, and at most once a minute; with it off, the sensors stay unknown and
-  no drive is touched.
+- **Drive temperatures** need a third switch, *Drive telemetry* (app: same
+  card). It makes the app ask the drives themselves, so the integration
+  reads them only while that switch is on in the app, at most once a minute,
+  and only from **app 2.5.2** on. Older apps (2.4.0 to 2.5.1) also sent
+  commands to USB drives with that switch, which the app's developer suspects
+  in a crash while ejecting a drive; there the switch refuses and the drives
+  are never asked. With the switch off, the sensors stay unknown and no
+  drive is touched.
+- **The M.2 temperature** comes from the M.2 expansion itself. **The usb0
+  temperature** additionally needs the app's own switch *USB drive
+  temperature* (System page, "Zusatzabfragen"); it is off by default and
+  Home Assistant deliberately has no switch for it. Many USB enclosures
+  report no temperature at all.
 - If temperature/fan entities show as unavailable, the console-side app
   is probably not running, or sensors could not be read on this
   particular console/firmware (same caveats as in the app itself).

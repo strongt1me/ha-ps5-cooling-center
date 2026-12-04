@@ -124,6 +124,9 @@
     "no_game_selected": {
       "message": "Choose a game under \"Game to start\" first."
     },
+    "app_too_old": {
+      "message": "Drive telemetry can only be switched on from here with app {minimum} or newer (this app: {version}). Older versions also ask USB drives. Please update the app first."
+    },
     "probe_session_running": {
       "message": "A timed measurement is running in the app ({seconds} s left). Try again afterwards – a change now would cancel its automatic reset."
     }
