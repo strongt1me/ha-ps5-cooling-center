@@ -1,0 +1,261 @@
+# Dashboard for the template picture, standard Home Assistant cards only.
+# 1. Set up the integration (the picture comes with it, nothing to copy).
+# 2. Add a dashboard, view type "Panel (1 card)", add a manual card, paste this.
+# 3. Replace 192_168_1_100 with the address of your console as it appears in your entity IDs.
+# Meant for PC and tablet. For phones use the card "custom:ps5-cooling-card" with design: studio.
+type: picture-elements
+image: /ps5_cooling_center/studio.webp
+elements:
+  # System status (top left)
+  - type: icon
+    icon: mdi:sony-playstation
+    tap_action:
+      action: none
+    style:
+      top: 22%
+      left: 12.5%
+      color: "#00d4ff"
+      --mdc-icon-size: 3.4vw
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_console_state
+    prefix: "STATUS: "
+    style:
+      top: 31%
+      left: 12.5%
+      color: "#00ff9d"
+      font-size: clamp(9px, 1.35vw, 28px)
+      font-weight: bold
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_firmware
+    prefix: "Firmware "
+    style:
+      top: 40%
+      left: 12.5%
+      color: "#ffffff"
+      font-size: clamp(8px, 0.95vw, 20px)
+      white-space: nowrap
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_app_version
+    prefix: "App "
+    style:
+      top: 45.5%
+      left: 12.5%
+      color: "#ffffff"
+      font-size: clamp(8px, 0.95vw, 20px)
+      white-space: nowrap
+  # Power and fan (bottom left); the power value only exists with the app's telemetry on
+  - type: icon
+    icon: mdi:fan
+    tap_action:
+      action: none
+    style:
+      top: 58.8%
+      left: 11.8%
+      color: "#00d4ff"
+      --mdc-icon-size: 2.4vw
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_fan_speed
+    prefix: "Fan: "
+    style:
+      top: 64.5%
+      left: 11.8%
+      color: "#ffffff"
+      font-size: clamp(9px, 1.35vw, 28px)
+      font-weight: bold
+  - type: conditional
+    conditions:
+      - entity: sensor.ps5_cooling_center_192_168_1_100_power
+        state_not: unavailable
+      - entity: sensor.ps5_cooling_center_192_168_1_100_power
+        state_not: unknown
+    elements:
+      - type: state-label
+        entity: sensor.ps5_cooling_center_192_168_1_100_power
+        prefix: "Power: "
+        style:
+          top: 69.5%
+          left: 11.8%
+          color: "#ffffff"
+          font-size: clamp(8px, 0.95vw, 20px)
+          white-space: nowrap
+  # Current game (top right)
+  - type: image
+    entity: image.ps5_cooling_center_192_168_1_100_cover_of_running_game
+    style:
+      top: 21.3%
+      left: 59.3%
+      color: "#ffffff"
+      width: 11.5%
+  - type: icon
+    icon: mdi:gamepad-variant
+    tap_action:
+      action: none
+    style:
+      top: 12.5%
+      left: 80%
+      color: "#00d4ff"
+      --mdc-icon-size: 2.4vw
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_running_title
+    style:
+      top: 18.5%
+      left: 80%
+      color: "#ffffff"
+      font-size: clamp(9px, 1.35vw, 28px)
+      font-weight: bold
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_play_time_today
+    prefix: "Played today: "
+    style:
+      top: 24.2%
+      left: 80%
+      color: "#ffffff"
+      font-size: clamp(8px, 0.95vw, 20px)
+      white-space: nowrap
+  - type: state-label
+    entity: select.ps5_cooling_center_192_168_1_100_game_to_start
+    prefix: "Start: "
+    style:
+      top: 30%
+      left: 77.5%
+      color: "#00d4ff"
+      font-size: clamp(8px, 0.95vw, 20px)
+      white-space: nowrap
+  - type: icon
+    icon: mdi:play-circle
+    title: Start the chosen game
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.ps5_cooling_center_192_168_1_100_start_game
+    style:
+      top: 30%
+      left: 92.5%
+      color: "#00ff9d"
+      --mdc-icon-size: 2.4vw
+  # Temperatures (middle left)
+  - type: icon
+    icon: mdi:thermometer
+    tap_action:
+      action: none
+    style:
+      top: 41.8%
+      left: 63.2%
+      color: "#00d4ff"
+      --mdc-icon-size: 2.4vw
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_cpu_temperature
+    prefix: "CPU: "
+    style:
+      top: 48.5%
+      left: 63.2%
+      color: "#ffffff"
+      font-size: clamp(9px, 1.35vw, 28px)
+      font-weight: bold
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_soc_temperature
+    prefix: "SoC: "
+    style:
+      top: 54%
+      left: 63.2%
+      color: "#ffffff"
+      font-size: clamp(9px, 1.35vw, 28px)
+      font-weight: bold
+  # Controller (middle right)
+  - type: icon
+    icon: mdi:controller
+    tap_action:
+      action: none
+    style:
+      top: 41.8%
+      left: 86.2%
+      color: "#00d4ff"
+      --mdc-icon-size: 2.4vw
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_controller_battery
+    prefix: "Battery: "
+    style:
+      top: 50.5%
+      left: 86.2%
+      color: "#00ff9d"
+      font-size: clamp(9px, 1.35vw, 28px)
+      font-weight: bold
+  # Console (bottom right)
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_running_payloads
+    prefix: "Payloads: "
+    style:
+      top: 65.3%
+      left: 63.2%
+      color: "#ffffff"
+      font-size: clamp(8px, 0.95vw, 20px)
+      white-space: nowrap
+  - type: state-label
+    entity: sensor.ps5_cooling_center_192_168_1_100_free_space_internal
+    prefix: "Free: "
+    style:
+      top: 65.3%
+      left: 86.2%
+      color: "#ffffff"
+      font-size: clamp(8px, 0.95vw, 20px)
+      white-space: nowrap
+  - type: state-label
+    entity: select.ps5_cooling_center_192_168_1_100_choose_cooling_profile
+    prefix: "Profile: "
+    style:
+      top: 70.8%
+      left: 74.7%
+      color: "#00d4ff"
+      font-size: clamp(8px, 0.95vw, 20px)
+      white-space: nowrap
+  - type: icon
+    icon: mdi:power-sleep
+    title: Rest mode
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.ps5_cooling_center_192_168_1_100_rest_mode
+      confirmation:
+        text: "Rest mode?"
+    style:
+      top: 76.8%
+      left: 64%
+      color: "#00d4ff"
+      --mdc-icon-size: 2.4vw
+  - type: icon
+    icon: mdi:restart
+    title: Restart
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.ps5_cooling_center_192_168_1_100_restart
+      confirmation:
+        text: "Restart?"
+    style:
+      top: 76.8%
+      left: 74.7%
+      color: "#ffb800"
+      --mdc-icon-size: 2.4vw
+  - type: icon
+    icon: mdi:power
+    title: Shut down
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.ps5_cooling_center_192_168_1_100_power_off
+      confirmation:
+        text: "Shut down?"
+    style:
+      top: 76.8%
+      left: 85.4%
+      color: "#ff334f"
+      --mdc-icon-size: 2.4vw
+  # With the official "PlayStation Network" integration you can add the online state:
+  # - type: state-label
+  #   entity: sensor.YOUR_PSN_ID_online_status
+  #   prefix: "PSN: "
+  #   style: { top: 57%, left: 74.7%, color: "#00ff9d" }

@@ -15,6 +15,15 @@ COVER_PATH = "/api/v1/library/cover"
 CONFIG_PATH = "/api/v1/config"
 
 DRIVES_PATH = "/api/v1/drives"
+CLOSE_PATH = "/api/v1/library/close"
+PLAYTIME_PATH = "/api/v1/playtime?max=100"
+JOBS_PATH = "/api/v1/jobs/active"
+SAVES_AUTO_PATH = "/api/v1/saves/auto"
+
+# The automatic backup of saved games exists from this app version on.
+MIN_SAVES_AUTO_APP_VERSION = (2, 7, 0)
+
+COOLING_PROFILES = ["cool", "balanced", "comfort"]
 
 # From this app version on, drive telemetry (bit 0x10) reads the M.2 only; USB drives are asked
 # only with the app's own USB bit (0x40). Before, 0x10 alone sent commands to USB drives, which
@@ -34,6 +43,9 @@ SLOW_SOURCES = {
     "library": (LIBRARY_PATH, 300),
     "config": (CONFIG_PATH, 30),
     "drives": (DRIVES_PATH, 60),
+    "playtime": (PLAYTIME_PATH, 60),
+    "jobs": (JOBS_PATH, 20),
+    "saves_auto": (SAVES_AUTO_PATH, 60),
 }
 
 DDP_PORT = 9302
@@ -41,7 +53,7 @@ DDP_PROTOCOL_VERSION = "00030010"
 
 CONF_LANGUAGE = "language"
 LANGUAGE_AUTO = "auto"
-LANGUAGES = [LANGUAGE_AUTO, "de", "en"]
+LANGUAGES = [LANGUAGE_AUTO, "de", "en", "fr", "es", "it", "ru", "sv"]
 
 POWER_ON = "on"
 POWER_STANDBY = "standby"

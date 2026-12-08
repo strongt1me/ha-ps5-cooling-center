@@ -16,6 +16,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONFIG_PATH,
@@ -24,6 +25,7 @@ from .const import (
     PROBE_DRIVE,
     PROBE_FPS,
     PROBE_RISKY,
+    SAVES_AUTO_PATH,
 )
 from .coordinator import Ps5CoolingCenterCoordinator
 from .entity import Ps5CoolingCenterEntity, get_path
@@ -66,7 +68,14 @@ async def async_setup_entry(
 ) -> None:
     coordinator: Ps5CoolingCenterCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
-        Ps5ProbeSwitch(coordinator, entry, description) for description in SWITCHES
+        [
+            *(
+                Ps5ProbeSwitch(coordinator, entry, description)
+                for description in SWITCHES
+            ),
+            Ps5SaveAutoSwitch(coordinator, entry),
+            Ps5NightSwitch(coordinator, entry),
+        ]
     )
 
 
@@ -138,4 +147,82 @@ class Ps5ProbeSwitch(Ps5CoolingCenterEntity, SwitchEntity):
             await self.coordinator.client.async_post(
                 CONFIG_PATH, {"probe_mask": wanted}, method="PUT"
             )
+        await self.coordinator.async_refresh_now("config")
+
+
+class Ps5SaveAutoSwitch(Ps5CoolingCenterEntity, SwitchEntity):
+    """The app's automatic backup of saved games after a game ends (app 2.7.0+)."""
+
+    _attr_translation_key = "save_auto"
+    _attr_icon = "mdi:content-save-cog"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(
+        self, coordinator: Ps5CoolingCenterCoordinator, entry: ConfigEntry
+    ) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{entry.entry_id}_save_auto"
+        self._apply_fixed_name("switch", "save_auto")
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.data.get("saves_auto") is not None
+
+    @property
+    def is_on(self) -> bool | None:
+        return get_path(self.coordinator.data.get("saves_auto"), ("enabled",))
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._async_set(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._async_set(False)
+
+    async def _async_set(self, on: bool) -> None:
+        # Only the switch itself: target and number of backups stay as set in the app.
+        await self.coordinator.client.async_post(SAVES_AUTO_PATH, {"enabled": on})
+        await self.coordinator.async_refresh_now("saves_auto")
+
+
+class Ps5NightSwitch(Ps5CoolingCenterEntity, SwitchEntity):
+    """The app's night mode (its times and target temperature are set in the app)."""
+
+    _attr_translation_key = "night_mode"
+    _attr_icon = "mdi:weather-night"
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(
+        self, coordinator: Ps5CoolingCenterCoordinator, entry: ConfigEntry
+    ) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{entry.entry_id}_night_mode"
+        self._apply_fixed_name("switch", "night_mode")
+
+    def _value(self) -> int | None:
+        return get_path(self.coordinator.data.get("config"), ("night_enabled",))
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._value() is not None
+
+    @property
+    def is_on(self) -> bool | None:
+        value = self._value()
+        return None if value is None else bool(value)
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        # The console does not know the time zone; the app's page sends it along, so do we.
+        offset = dt_util.now().utcoffset()
+        await self._async_set(
+            {
+                "night_enabled": 1,
+                "night_tz_offset_min": int(offset.total_seconds() // 60) if offset else 0,
+            }
+        )
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._async_set({"night_enabled": 0})
+
+    async def _async_set(self, change: dict[str, int]) -> None:
+        await self.coordinator.client.async_post(CONFIG_PATH, change, method="PUT")
         await self.coordinator.async_refresh_now("config")

@@ -1,0 +1,144 @@
+# Dashboard template for PS5 Cooling and System Center (Home Assistant 2024.8 or newer).
+# 1. Settings -> Dashboards -> Add dashboard -> New dashboard from scratch.
+# 2. Open it -> pencil -> three dots -> Raw configuration editor -> replace everything with this file.
+# 3. First replace every "192_168_1_100" with your console's IP address (dots as underscores).
+views:
+  - title: PS5
+    path: ps5
+    icon: mdi:sony-playstation
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: media-control
+            entity: media_player.ps5_cooling_center_192_168_1_100
+            name: PS5
+          - type: entities
+            title: Start a game
+            entities:
+              - entity: select.ps5_cooling_center_192_168_1_100_game_to_start
+                name: Game to start
+              - entity: button.ps5_cooling_center_192_168_1_100_start_game
+                name: Start game
+          - type: tile
+            entity: button.ps5_cooling_center_192_168_1_100_rest_mode
+            name: Rest mode
+            icon: mdi:power-sleep
+            color: blue
+            hide_state: true
+            tap_action:
+              action: toggle
+              confirmation:
+                text: "Put the console into rest mode?"
+            icon_tap_action:
+              action: toggle
+              confirmation:
+                text: "Put the console into rest mode?"
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: button.ps5_cooling_center_192_168_1_100_restart
+            name: Restart
+            icon: mdi:restart
+            color: orange
+            hide_state: true
+            tap_action:
+              action: toggle
+              confirmation:
+                text: "Restart the console? Unsaved progress is lost."
+            icon_tap_action:
+              action: toggle
+              confirmation:
+                text: "Restart the console? Unsaved progress is lost."
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: button.ps5_cooling_center_192_168_1_100_power_off
+            name: Power off
+            icon: mdi:power
+            color: red
+            hide_state: true
+            tap_action:
+              action: toggle
+              confirmation:
+                text: "Power off the console? Unsaved progress is lost."
+            icon_tap_action:
+              action: toggle
+              confirmation:
+                text: "Power off the console? Unsaved progress is lost."
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ps5_cooling_center_192_168_1_100_running_payloads
+            name: Running payloads
+            color: teal
+            grid_options:
+              columns: 6
+          - type: entities
+            title: Cooling
+            entities:
+              - entity: select.ps5_cooling_center_192_168_1_100_choose_cooling_profile
+                name: Cooling profile
+              - entity: number.ps5_cooling_center_192_168_1_100_set_target_temperature
+                name: Target temperature
+              - entity: switch.ps5_cooling_center_192_168_1_100_night_mode
+                name: Night mode
+      - type: grid
+        cards:
+          - type: gauge
+            entity: sensor.ps5_cooling_center_192_168_1_100_cpu_temperature
+            name: CPU
+            min: 0
+            max: 95
+            needle: false
+            severity:
+              green: 0
+              yellow: 75
+              red: 88
+            grid_options:
+              columns: 4
+          - type: gauge
+            entity: sensor.ps5_cooling_center_192_168_1_100_soc_temperature
+            name: SoC
+            min: 0
+            max: 95
+            needle: false
+            severity:
+              green: 0
+              yellow: 75
+              red: 88
+            grid_options:
+              columns: 4
+          - type: gauge
+            entity: sensor.ps5_cooling_center_192_168_1_100_fan_speed
+            name: Fan
+            min: 0
+            max: 100
+            grid_options:
+              columns: 4
+          - type: history-graph
+            title: Temperatures, 24 hours
+            hours_to_show: 24
+            entities:
+              - entity: sensor.ps5_cooling_center_192_168_1_100_cpu_temperature
+                name: CPU
+              - entity: sensor.ps5_cooling_center_192_168_1_100_soc_temperature
+                name: SoC
+          - type: entities
+            title: Console
+            entities:
+              - entity: sensor.ps5_cooling_center_192_168_1_100_console_state
+                name: State
+              - entity: sensor.ps5_cooling_center_192_168_1_100_controller_battery
+                name: Controller battery
+              - entity: sensor.ps5_cooling_center_192_168_1_100_play_time_today
+                name: Play time today
+              - entity: sensor.ps5_cooling_center_192_168_1_100_last_session
+                name: Last session
+              - entity: sensor.ps5_cooling_center_192_168_1_100_free_space_internal
+                name: Free space internal
+              - entity: sensor.ps5_cooling_center_192_168_1_100_firmware
+                name: Firmware
+              - entity: sensor.ps5_cooling_center_192_168_1_100_app_version
+                name: App version

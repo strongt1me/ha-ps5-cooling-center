@@ -13,6 +13,15 @@ serves on the console (`GET /api/v1/status`, default port `8086`).
 
 ## What you get
 
+![The card with the Hologram design](docs/images/card-studio.png)
+
+- **A card of its own with six designs** and six colour schemes, see
+  [The card](#the-card).
+- **The console as a media player**: one card with the cover and title of the
+  running game, CPU temperature and fan speed, a power button (sends the
+  console to **rest mode**) and the game list as *source*: choosing a game
+  starts it. States: playing, paused (you are on the home screen), idle,
+  standby, off.
 - **Console state** (on / rest mode / off): read straight from the console
   over its discovery protocol (UDP 9302), so it works even while the app is
   not running and while the console is in rest mode. Attributes: console
@@ -41,18 +50,104 @@ serves on the console (`GET /api/v1/status`, default port `8086`).
   consoles without an M.2 show "Unknown") and, disabled by default, *usb0
   temperature*. Needs app 2.5.2 or newer and *Drive telemetry* switched on,
   see the notes. The sensors' attributes say why a drive has no value.
+- **Controller and play time**: controller battery (with the age of the value,
+  the app does not always read it afresh), play time today, last session
+  (game, duration, peak temperatures).
+- **Jobs and saved games**: *Job running* (copying, converting, …), last
+  automatic backup of saved games, and a switch for that backup (app 2.7.0 or
+  newer; target and number of backups are set in the app).
+- **Cooling control**: choose the cooling profile (Quiet / Balanced / Cool),
+  set the target temperature, switch night mode (its times are set in the
+  app).
+- **Close game** button: ends the running game, **unsaved progress is lost**.
+  It is disabled by default; enable it on the device page if you want it.
+- **Setup comfort**: consoles on the network are offered for selection, the
+  address can be changed later (⋮ → *Reconfigure*) without losing history, and
+  *Download diagnostics* gives a file for bug reports without addresses,
+  names or serial numbers.
 - **Binary sensors**: warning active, safety shutdown active, CPU/SoC
   warning, night mode active, fan sensor available, game running.
 - Config flow (UI-based setup, no YAML needed): enter the console's IP
   address and the app's API port.
 - Options: poll interval (default 10 s) and **language of the entity names**.
 
-## Language (English / German)
+## The card
 
-The integration ships in English and German. By default it follows the
+The integration ships its own dashboard card; there is nothing else to
+install. After restarting Home Assistant reload the browser page, then: edit
+dashboard → add card → *PS5 Cooling and System Center*. It looks best in a view
+of type *Panel (1 card)*.
+
+- **Designs:** X-ray, Hologram, Cockpit, Cinema, Compact, Terminal
+  (*Terminal* only shows values, without buttons or sliders).
+- **Colours:** Midnight, Neon, Copper, Blueprint, Light and *Like Home
+  Assistant* (follows your theme).
+
+Both are changed right on the card, and each browser remembers its choice. The
+card editor sets the console, the default and a heading, or hides the
+switching buttons. By hand:
+
+```yaml
+type: custom:ps5-cooling-card
+design: studio   # xray | studio | cockpit | cinema | compact | terminal
+color: midnight  # midnight | neon | copper | blueprint | light | ha
+```
+
+Rest mode, restart, shut down and *close game* ask before they act. What your
+console does not report is left out (the graphics temperature exists on the Pro
+only and its entity has to be enabled first; power and M.2 temperature need the
+app's telemetry). The X-ray drawing is schematic. Tried with Home Assistant
+2026.11.
+
+![The card with the X-ray design](docs/images/card-xray.png)
+
+*All pictures show demo data with a placeholder cover.*
+
+## Dashboard template
+
+A ready-made dashboard with standard Home Assistant cards only (Home
+Assistant 2024.8 or newer): [docs/dashboard.yaml](docs/dashboard.yaml)
+(German: [docs/dashboard.de.yaml](docs/dashboard.de.yaml)).
+
+The picture of the *Hologram* design is also available as a plain
+picture-elements card for PC and tablet:
+[docs/studio.yaml](docs/studio.yaml) (German:
+[docs/studio.de.yaml](docs/studio.de.yaml)); instructions are at the top of the
+file.
+
+![Dashboard on a PC](docs/images/dashboard-pc.png)
+
+1. Replace every `192_168_1_100` in the file with your console's IP address,
+   dots written as underscores.
+2. Settings → Dashboards → Add dashboard → New dashboard from scratch.
+3. Open it → pencil → ⋮ → Raw configuration editor → replace everything with
+   the file's content.
+
+The power buttons ask before they act. If you set up the console in another
+language or renamed entities, adjust the entity IDs.
+
+<img src="docs/images/dashboard-phone.png" alt="Dashboard on a phone" width="300">
+
+*Screenshots show demo data with a placeholder cover.*
+
+## Automations
+
+Four blueprints; a click imports one into your Home Assistant, then you pick
+the entity and what should happen:
+
+- [Too hot](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fstrongt1me%2Fha-ps5-cooling-center%2Fmain%2Fblueprints%2Fautomation%2Fps5_cooling_center%2Ftoo_hot.yaml): a temperature stays above a limit.
+- [Controller battery low](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fstrongt1me%2Fha-ps5-cooling-center%2Fmain%2Fblueprints%2Fautomation%2Fps5_cooling_center%2Fcontroller_battery_low.yaml).
+- [Daily play time limit](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fstrongt1me%2Fha-ps5-cooling-center%2Fmain%2Fblueprints%2Fautomation%2Fps5_cooling_center%2Fplay_time_limit.yaml): for example a message,
+  or the rest mode button.
+- [Game starts or ends](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fstrongt1me%2Fha-ps5-cooling-center%2Fmain%2Fblueprints%2Fautomation%2Fps5_cooling_center%2Fgame_start_stop.yaml): for example dim the lights.
+
+## Languages
+
+The integration ships in English, German, French, Spanish, Italian, Russian
+and Swedish. By default it follows the
 language set in Home Assistant. To pick one regardless of that:
 Settings → Devices & Services → PS5 Cooling and System Center →
-**Configure** → *Language of entity names*: Automatic / Deutsch / English.
+**Configure** → *Language of entity names*: Automatic or one of the seven.
 
 The choice applies to the entity names. States such as "On" / "Rest mode"
 and the setup dialogs are always shown by Home Assistant in the language of
@@ -116,12 +211,9 @@ Center" → enter the PS5's IP address (and port, default `8086`).
   temperature* (System page, "Zusatzabfragen"); it is off by default and
   Home Assistant deliberately has no switch for it. Many USB enclosures
   report no temperature at all.
-- **App versions:** tested on consoles with app 2.5.2 to 2.5.4; for 2.6.0
-  the app's changelog and API description were checked. Version 2.5.3 only
-  changes how the app ejects drives, 2.5.4 and 2.6.0 add things around game
-  images, the file manager and the payload copy. None of that touches the
-  endpoints this integration reads, so nothing needs to be done after
-  updating the app.
+- **App versions:** works with app 2.5.2 to 2.7.0. Updates of
+  the app up to there did not change what this integration reads, so nothing
+  needs to be done after updating the app.
 - If temperature/fan entities show as unavailable, the console-side app
   is probably not running, or sensors could not be read on this
   particular console/firmware (same caveats as in the app itself).

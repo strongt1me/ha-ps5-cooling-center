@@ -73,3 +73,37 @@ async def async_query(host: str) -> dict[str, str] | None:
         return None
     finally:
         transport.close()
+
+
+class _CollectProtocol(asyncio.DatagramProtocol):
+    def __init__(self) -> None:
+        self.replies: dict[str, dict[str, str]] = {}
+
+    def datagram_received(self, data: bytes, addr: tuple[str, int]) -> None:
+        fields = parse_reply(data)
+        if fields is not None:
+            self.replies[addr[0]] = fields
+
+    def error_received(self, exc: Exception) -> None:
+        """An unreachable broadcast address must not end the search."""
+
+
+async def async_discover(
+    addresses: list[str], timeout: float = 2.0
+) -> dict[str, dict[str, str]]:
+    """Broadcast a search; returns {IP address: reply fields} of every console that answered."""
+    loop = asyncio.get_running_loop()
+    try:
+        transport, protocol = await loop.create_datagram_endpoint(
+            _CollectProtocol, local_addr=("0.0.0.0", 0), allow_broadcast=True
+        )
+    except OSError:
+        return {}
+    try:
+        for _ in range(2):
+            for address in addresses:
+                transport.sendto(_SEARCH, (address, DDP_PORT))
+            await asyncio.sleep(timeout / 2)
+        return protocol.replies
+    finally:
+        transport.close()

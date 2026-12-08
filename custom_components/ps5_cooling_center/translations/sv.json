@@ -1,0 +1,293 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anslut PS5 Cooling and System Center",
+        "description": "Välj en hittad konsol eller skriv dess IP-adress samt appens API-port (standard: 8086). Konsolen hittas även när appen inte körs.",
+        "data": {
+          "host": "IP-adress",
+          "port": "Port"
+        }
+      },
+      "reconfigure": {
+        "title": "Ändra konsolens adress",
+        "description": "Ange den nya IP-adressen eller porten. Entiteter, historik och automatiseringar behålls.",
+        "data": {
+          "host": "IP-adress",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Varken konsolen eller appen svarar på den här adressen."
+    },
+    "abort": {
+      "already_configured": "Den här konsolen är redan konfigurerad.",
+      "reconfigure_successful": "Adressen har ändrats."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Inställningar",
+        "data": {
+          "scan_interval": "Avläsningsintervall (sekunder)",
+          "language": "Språk för entitetsnamn"
+        },
+        "data_description": {
+          "language": "”Automatiskt” följer språket i Home Assistant. Tillstånd som ”På”/”Viloläge” visas alltid på språket i din profil."
+        }
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automatiskt (som Home Assistant)",
+        "de": "Deutsch",
+        "en": "English",
+        "fr": "Français",
+        "es": "Español",
+        "it": "Italiano",
+        "ru": "Русский",
+        "sv": "Svenska"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "power_state": {
+        "name": "Konsolens tillstånd",
+        "state": {
+          "on": "På",
+          "standby": "Viloläge",
+          "off": "Av / kan inte nås"
+        },
+        "state_attributes": {
+          "host_name": {
+            "name": "Konsolens namn"
+          },
+          "host_id": {
+            "name": "Konsol-ID"
+          },
+          "system_version": {
+            "name": "Systemversion"
+          },
+          "running_app_title_id": {
+            "name": "Titel-ID"
+          }
+        }
+      },
+      "cpu_temperature": {
+        "name": "CPU-temperatur"
+      },
+      "soc_temperature": {
+        "name": "SoC-temperatur"
+      },
+      "gpu_temperature": {
+        "name": "GPU-temperatur"
+      },
+      "hottest_temperature": {
+        "name": "Högsta temperatur"
+      },
+      "cpu_load": {
+        "name": "CPU-belastning"
+      },
+      "soc_power": {
+        "name": "SoC-effekt"
+      },
+      "cpu_frequency": {
+        "name": "CPU-frekvens"
+      },
+      "fan_duty": {
+        "name": "Fläkthastighet"
+      },
+      "fan_target_duty": {
+        "name": "Fläktens målhastighet"
+      },
+      "fan_threshold": {
+        "name": "Fläktens tröskel"
+      },
+      "target_temperature": {
+        "name": "Måltemperatur"
+      },
+      "average_temperature": {
+        "name": "Medeltemperatur"
+      },
+      "cooling_profile": {
+        "name": "Kylprofil"
+      },
+      "game_title": {
+        "name": "Titel som körs"
+      },
+      "game_state": {
+        "name": "Spelstatus"
+      },
+      "frame_rate": {
+        "name": "Bildfrekvens"
+      },
+      "gpu_clock": {
+        "name": "GPU-frekvens"
+      },
+      "power_live": {
+        "name": "Effekt"
+      },
+      "gpu_power": {
+        "name": "GPU-effekt"
+      },
+      "last_boot": {
+        "name": "Senaste start"
+      },
+      "free_space_internal": {
+        "name": "Ledigt internt"
+      },
+      "free_space_extended": {
+        "name": "Ledigt M.2"
+      },
+      "free_space_usb": {
+        "name": "Ledigt usb0"
+      },
+      "m2_temperature": {
+        "name": "M.2-temperatur"
+      },
+      "usb_temperature": {
+        "name": "usb0-temperatur"
+      },
+      "controller_battery": {
+        "name": "Handkontrollens batteri"
+      },
+      "playtime_today": {
+        "name": "Speltid i dag"
+      },
+      "last_session": {
+        "name": "Senaste spelpass"
+      },
+      "last_session_temperature": {
+        "name": "Högsta temperatur senaste passet"
+      },
+      "last_save_backup": {
+        "name": "Senaste säkerhetskopian av sparfiler"
+      },
+      "running_payloads": {
+        "name": "Payloads som körs",
+        "state_attributes": {
+          "payloads": {
+            "name": "Payloads"
+          }
+        }
+      },
+      "ip_address": {
+        "name": "IP-adress"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi-signal"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "app_version": {
+        "name": "Appversion"
+      }
+    },
+    "select": {
+      "game_to_start": {
+        "name": "Spel att starta"
+      },
+      "cooling_profile_choice": {
+        "name": "Välj kylprofil",
+        "state": {
+          "comfort": "Tyst",
+          "balanced": "Balanserad",
+          "cool": "Sval"
+        }
+      }
+    },
+    "number": {
+      "target_temperature_setting": {
+        "name": "Ställ in måltemperatur"
+      }
+    },
+    "image": {
+      "cover_selected": {
+        "name": "Omslag för valt spel"
+      },
+      "cover_running": {
+        "name": "Omslag för spelet som körs"
+      }
+    },
+    "switch": {
+      "probe_risky": {
+        "name": "Risktelemetri"
+      },
+      "probe_drive": {
+        "name": "Enhetstelemetri"
+      },
+      "probe_fps": {
+        "name": "Bildrutor per sekund"
+      },
+      "save_auto": {
+        "name": "Säkerhetskopiera sparfiler automatiskt"
+      },
+      "night_mode": {
+        "name": "Nattläge"
+      }
+    },
+    "binary_sensor": {
+      "warning_active": {
+        "name": "Varning aktiv"
+      },
+      "safety_active": {
+        "name": "Säkerhetsavstängning aktiv"
+      },
+      "cpu_warning": {
+        "name": "CPU-varning"
+      },
+      "soc_warning": {
+        "name": "SoC-varning"
+      },
+      "night_mode_active": {
+        "name": "Nattläge aktivt"
+      },
+      "fan_available": {
+        "name": "Fläktsensor tillgänglig"
+      },
+      "job_running": {
+        "name": "Jobb pågår"
+      },
+      "game_running": {
+        "name": "Spel körs"
+      }
+    },
+    "button": {
+      "standby": {
+        "name": "Viloläge"
+      },
+      "power_off": {
+        "name": "Stäng av"
+      },
+      "restart": {
+        "name": "Starta om"
+      },
+      "start_game": {
+        "name": "Starta spel"
+      },
+      "close_game": {
+        "name": "Avsluta spel"
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_game": {
+      "message": "”{game}” finns inte i listan över spel som appen kan starta."
+    },
+    "no_game_selected": {
+      "message": "Välj först ett spel under ”Spel att starta”."
+    },
+    "app_too_old": {
+      "message": "Enhetstelemetrin kan bara slås på härifrån med app {minimum} eller nyare (den här: {version}). Äldre versioner frågar även USB-enheter. Uppdatera appen först."
+    },
+    "probe_session_running": {
+      "message": "En tidsbegränsad mätning pågår i appen ({seconds} s kvar). Försök igen efteråt – en ändring nu skulle upphäva den automatiska återställningen."
+    }
+  }
+}

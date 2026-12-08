@@ -1,0 +1,293 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Подключение PS5 Cooling and System Center",
+        "description": "Выберите найденную консоль или введите её IP-адрес и порт API приложения (по умолчанию 8086). Консоль определяется, даже когда приложение не запущено.",
+        "data": {
+          "host": "IP-адрес",
+          "port": "Порт"
+        }
+      },
+      "reconfigure": {
+        "title": "Изменить адрес консоли",
+        "description": "Введите новый IP-адрес или порт. Объекты, история и автоматизации сохраняются.",
+        "data": {
+          "host": "IP-адрес",
+          "port": "Порт"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "По этому адресу не отвечают ни консоль, ни приложение."
+    },
+    "abort": {
+      "already_configured": "Эта консоль уже настроена.",
+      "reconfigure_successful": "Адрес изменён."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки",
+        "data": {
+          "scan_interval": "Интервал опроса (секунды)",
+          "language": "Язык названий объектов"
+        },
+        "data_description": {
+          "language": "«Автоматически» — язык Home Assistant. Состояния вроде «Включена»/«Режим покоя» всегда показываются на языке вашего профиля."
+        }
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Автоматически (как в Home Assistant)",
+        "de": "Deutsch",
+        "en": "English",
+        "fr": "Français",
+        "es": "Español",
+        "it": "Italiano",
+        "ru": "Русский",
+        "sv": "Svenska"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "power_state": {
+        "name": "Состояние консоли",
+        "state": {
+          "on": "Включена",
+          "standby": "Режим покоя",
+          "off": "Выключена / недоступна"
+        },
+        "state_attributes": {
+          "host_name": {
+            "name": "Имя консоли"
+          },
+          "host_id": {
+            "name": "Идентификатор консоли"
+          },
+          "system_version": {
+            "name": "Версия системы"
+          },
+          "running_app_title_id": {
+            "name": "ID приложения"
+          }
+        }
+      },
+      "cpu_temperature": {
+        "name": "Температура ЦП"
+      },
+      "soc_temperature": {
+        "name": "Температура SoC"
+      },
+      "gpu_temperature": {
+        "name": "Температура ГП"
+      },
+      "hottest_temperature": {
+        "name": "Наибольшая температура"
+      },
+      "cpu_load": {
+        "name": "Загрузка ЦП"
+      },
+      "soc_power": {
+        "name": "Мощность SoC"
+      },
+      "cpu_frequency": {
+        "name": "Частота ЦП"
+      },
+      "fan_duty": {
+        "name": "Скорость вентилятора"
+      },
+      "fan_target_duty": {
+        "name": "Целевая скорость вентилятора"
+      },
+      "fan_threshold": {
+        "name": "Порог вентилятора"
+      },
+      "target_temperature": {
+        "name": "Целевая температура"
+      },
+      "average_temperature": {
+        "name": "Средняя температура"
+      },
+      "cooling_profile": {
+        "name": "Профиль охлаждения"
+      },
+      "game_title": {
+        "name": "Запущенное приложение"
+      },
+      "game_state": {
+        "name": "Состояние игры"
+      },
+      "frame_rate": {
+        "name": "Частота кадров"
+      },
+      "gpu_clock": {
+        "name": "Частота ГП"
+      },
+      "power_live": {
+        "name": "Мощность"
+      },
+      "gpu_power": {
+        "name": "Мощность ГП"
+      },
+      "last_boot": {
+        "name": "Последний запуск"
+      },
+      "free_space_internal": {
+        "name": "Свободно во внутренней памяти"
+      },
+      "free_space_extended": {
+        "name": "Свободно на M.2"
+      },
+      "free_space_usb": {
+        "name": "Свободно на usb0"
+      },
+      "m2_temperature": {
+        "name": "Температура M.2"
+      },
+      "usb_temperature": {
+        "name": "Температура usb0"
+      },
+      "controller_battery": {
+        "name": "Заряд контроллера"
+      },
+      "playtime_today": {
+        "name": "Время игры сегодня"
+      },
+      "last_session": {
+        "name": "Последний сеанс"
+      },
+      "last_session_temperature": {
+        "name": "Макс. температура последнего сеанса"
+      },
+      "last_save_backup": {
+        "name": "Последняя копия сохранений"
+      },
+      "running_payloads": {
+        "name": "Запущенные пейлоады",
+        "state_attributes": {
+          "payloads": {
+            "name": "Пейлоады"
+          }
+        }
+      },
+      "ip_address": {
+        "name": "IP-адрес"
+      },
+      "wifi_signal": {
+        "name": "Сигнал Wi-Fi"
+      },
+      "firmware": {
+        "name": "Прошивка"
+      },
+      "app_version": {
+        "name": "Версия приложения"
+      }
+    },
+    "select": {
+      "game_to_start": {
+        "name": "Игра для запуска"
+      },
+      "cooling_profile_choice": {
+        "name": "Выбор профиля охлаждения",
+        "state": {
+          "comfort": "Тихий",
+          "balanced": "Сбалансированный",
+          "cool": "Прохладный"
+        }
+      }
+    },
+    "number": {
+      "target_temperature_setting": {
+        "name": "Задать целевую температуру"
+      }
+    },
+    "image": {
+      "cover_selected": {
+        "name": "Обложка выбранной игры"
+      },
+      "cover_running": {
+        "name": "Обложка запущенной игры"
+      }
+    },
+    "switch": {
+      "probe_risky": {
+        "name": "Рискованная телеметрия"
+      },
+      "probe_drive": {
+        "name": "Телеметрия накопителей"
+      },
+      "probe_fps": {
+        "name": "Кадры в секунду"
+      },
+      "save_auto": {
+        "name": "Автокопия сохранений"
+      },
+      "night_mode": {
+        "name": "Ночной режим"
+      }
+    },
+    "binary_sensor": {
+      "warning_active": {
+        "name": "Предупреждение активно"
+      },
+      "safety_active": {
+        "name": "Защитное отключение активно"
+      },
+      "cpu_warning": {
+        "name": "Предупреждение ЦП"
+      },
+      "soc_warning": {
+        "name": "Предупреждение SoC"
+      },
+      "night_mode_active": {
+        "name": "Ночной режим активен"
+      },
+      "fan_available": {
+        "name": "Датчик вентилятора доступен"
+      },
+      "job_running": {
+        "name": "Выполняется задача"
+      },
+      "game_running": {
+        "name": "Игра запущена"
+      }
+    },
+    "button": {
+      "standby": {
+        "name": "Режим покоя"
+      },
+      "power_off": {
+        "name": "Выключить"
+      },
+      "restart": {
+        "name": "Перезагрузить"
+      },
+      "start_game": {
+        "name": "Запустить игру"
+      },
+      "close_game": {
+        "name": "Закрыть игру"
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_game": {
+      "message": "«{game}» нет в списке игр, которые может запустить приложение."
+    },
+    "no_game_selected": {
+      "message": "Сначала выберите игру в «Игра для запуска»."
+    },
+    "app_too_old": {
+      "message": "Телеметрию накопителей можно включить отсюда только с приложения {minimum} (это: {version}). Старые версии опрашивают и USB-накопители. Сначала обновите приложение."
+    },
+    "probe_session_running": {
+      "message": "В приложении идёт измерение с таймером (осталось {seconds} с). Повторите позже: изменение сейчас отменит автоматический возврат."
+    }
+  }
+}

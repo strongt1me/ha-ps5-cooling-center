@@ -24,7 +24,7 @@ from .entity import Ps5CoolingCenterEntity, get_path
 _LOGGER = logging.getLogger(__name__)
 
 
-def _running_title_id(coordinator: Ps5CoolingCenterCoordinator) -> str | None:
+def running_library_title_id(coordinator: Ps5CoolingCenterCoordinator) -> str | None:
     """The running title, but only one of the library: the app has covers for those alone."""
     console = coordinator.data.get("console") or {}
     title_id = console.get("running-app-titleid") or get_path(
@@ -52,7 +52,7 @@ COVERS: tuple[Ps5CoverDescription, ...] = (
     Ps5CoverDescription(
         key="cover_running",
         translation_key="cover_running",
-        title_id_fn=_running_title_id,
+        title_id_fn=running_library_title_id,
     ),
 )
 

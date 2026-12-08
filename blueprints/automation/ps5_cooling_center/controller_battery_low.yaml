@@ -1,0 +1,34 @@
+blueprint:
+  name: "PS5: controller battery low / Controller-Akku schwach"
+  description: >-
+    Runs your actions when the controller battery drops below a level.
+    Führt deine Aktionen aus, wenn der Controller-Akku unter eine Marke fällt.
+  domain: automation
+  source_url: https://github.com/strongt1me/ha-ps5-cooling-center/blob/main/blueprints/automation/ps5_cooling_center/controller_battery_low.yaml
+  input:
+    battery:
+      name: "Controller battery / Controller-Akku"
+      selector:
+        entity:
+          filter:
+            integration: ps5_cooling_center
+            domain: sensor
+            device_class: battery
+    level:
+      name: "Level / Marke"
+      default: 20
+      selector:
+        number:
+          min: 5
+          max: 80
+          unit_of_measurement: "%"
+    actions:
+      name: "Actions / Aktionen"
+      selector:
+        action:
+mode: single
+trigger:
+  - platform: numeric_state
+    entity_id: !input battery
+    below: !input level
+action: !input actions

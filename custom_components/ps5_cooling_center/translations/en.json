@@ -3,7 +3,15 @@
     "step": {
       "user": {
         "title": "Connect to PS5 Cooling and System Center",
-        "description": "Enter the PS5's IP address and the app's API port (default: 8086). The console is detected even while the app is not running.",
+        "description": "Pick a console that was found or type its IP address, plus the app's API port (default: 8086). The console is detected even while the app is not running.",
+        "data": {
+          "host": "IP address",
+          "port": "Port"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the console's address",
+        "description": "Enter the new IP address or port. Entities, history and automations are kept.",
         "data": {
           "host": "IP address",
           "port": "Port"
@@ -14,7 +22,8 @@
       "cannot_connect": "Neither the console nor the app answers at this address."
     },
     "abort": {
-      "already_configured": "This console is already configured."
+      "already_configured": "This console is already configured.",
+      "reconfigure_successful": "The address was changed."
     }
   },
   "options": {
@@ -36,7 +45,12 @@
       "options": {
         "auto": "Automatic (same as Home Assistant)",
         "de": "Deutsch",
-        "en": "English"
+        "en": "English",
+        "fr": "Français",
+        "es": "Español",
+        "it": "Italiano",
+        "ru": "Русский",
+        "sv": "Svenska"
       }
     }
   },
@@ -50,77 +64,222 @@
           "off": "Off / unreachable"
         },
         "state_attributes": {
-          "host_name": { "name": "Console name" },
-          "host_id": { "name": "Console ID" },
-          "system_version": { "name": "System version" },
-          "running_app_title_id": { "name": "Title ID" }
+          "host_name": {
+            "name": "Console name"
+          },
+          "host_id": {
+            "name": "Console ID"
+          },
+          "system_version": {
+            "name": "System version"
+          },
+          "running_app_title_id": {
+            "name": "Title ID"
+          }
         }
       },
-      "cpu_temperature": { "name": "CPU temperature" },
-      "soc_temperature": { "name": "SoC temperature" },
-      "gpu_temperature": { "name": "GPU temperature" },
-      "hottest_temperature": { "name": "Hottest temperature" },
-      "cpu_load": { "name": "CPU load" },
-      "soc_power": { "name": "SoC power" },
-      "cpu_frequency": { "name": "CPU frequency" },
-      "fan_duty": { "name": "Fan speed" },
-      "fan_target_duty": { "name": "Fan target speed" },
-      "fan_threshold": { "name": "Fan threshold" },
-      "target_temperature": { "name": "Target temperature" },
-      "average_temperature": { "name": "Average temperature" },
-      "cooling_profile": { "name": "Cooling profile" },
-      "game_title": { "name": "Running title" },
-      "game_state": { "name": "Game state" },
-      "frame_rate": { "name": "Frame rate" },
-      "gpu_clock": { "name": "GPU clock" },
-      "power_live": { "name": "Power" },
-      "gpu_power": { "name": "GPU power" },
-      "last_boot": { "name": "Last boot" },
-      "free_space_internal": { "name": "Free space internal" },
-      "free_space_extended": { "name": "Free space M.2" },
-      "free_space_usb": { "name": "Free space usb0" },
-      "m2_temperature": { "name": "M.2 temperature" },
-      "usb_temperature": { "name": "usb0 temperature" },
+      "cpu_temperature": {
+        "name": "CPU temperature"
+      },
+      "soc_temperature": {
+        "name": "SoC temperature"
+      },
+      "gpu_temperature": {
+        "name": "GPU temperature"
+      },
+      "hottest_temperature": {
+        "name": "Hottest temperature"
+      },
+      "cpu_load": {
+        "name": "CPU load"
+      },
+      "soc_power": {
+        "name": "SoC power"
+      },
+      "cpu_frequency": {
+        "name": "CPU frequency"
+      },
+      "fan_duty": {
+        "name": "Fan speed"
+      },
+      "fan_target_duty": {
+        "name": "Fan target speed"
+      },
+      "fan_threshold": {
+        "name": "Fan threshold"
+      },
+      "target_temperature": {
+        "name": "Target temperature"
+      },
+      "average_temperature": {
+        "name": "Average temperature"
+      },
+      "cooling_profile": {
+        "name": "Cooling profile"
+      },
+      "game_title": {
+        "name": "Running title"
+      },
+      "game_state": {
+        "name": "Game state"
+      },
+      "frame_rate": {
+        "name": "Frame rate"
+      },
+      "gpu_clock": {
+        "name": "GPU clock"
+      },
+      "power_live": {
+        "name": "Power"
+      },
+      "gpu_power": {
+        "name": "GPU power"
+      },
+      "last_boot": {
+        "name": "Last boot"
+      },
+      "free_space_internal": {
+        "name": "Free space internal"
+      },
+      "free_space_extended": {
+        "name": "Free space M.2"
+      },
+      "free_space_usb": {
+        "name": "Free space usb0"
+      },
+      "m2_temperature": {
+        "name": "M.2 temperature"
+      },
+      "usb_temperature": {
+        "name": "usb0 temperature"
+      },
+      "controller_battery": {
+        "name": "Controller battery"
+      },
+      "playtime_today": {
+        "name": "Play time today"
+      },
+      "last_session": {
+        "name": "Last session"
+      },
+      "last_session_temperature": {
+        "name": "Last session peak temperature"
+      },
+      "last_save_backup": {
+        "name": "Last save backup"
+      },
       "running_payloads": {
         "name": "Running payloads",
         "state_attributes": {
-          "payloads": { "name": "Payloads" }
+          "payloads": {
+            "name": "Payloads"
+          }
         }
       },
-      "ip_address": { "name": "IP address" },
-      "wifi_signal": { "name": "Wi-Fi signal" },
-      "firmware": { "name": "Firmware" },
-      "app_version": { "name": "App version" }
+      "ip_address": {
+        "name": "IP address"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi signal"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "app_version": {
+        "name": "App version"
+      }
     },
     "select": {
-      "game_to_start": { "name": "Game to start" }
+      "game_to_start": {
+        "name": "Game to start"
+      },
+      "cooling_profile_choice": {
+        "name": "Choose cooling profile",
+        "state": {
+          "comfort": "Quiet",
+          "balanced": "Balanced",
+          "cool": "Cool"
+        }
+      }
+    },
+    "number": {
+      "target_temperature_setting": {
+        "name": "Set target temperature"
+      }
     },
     "image": {
-      "cover_selected": { "name": "Cover of chosen game" },
-      "cover_running": { "name": "Cover of running game" }
+      "cover_selected": {
+        "name": "Cover of chosen game"
+      },
+      "cover_running": {
+        "name": "Cover of running game"
+      }
     },
     "switch": {
-      "probe_risky": { "name": "Risk telemetry" },
-      "probe_drive": { "name": "Drive telemetry" },
-      "probe_fps": { "name": "Frames per second" }
+      "probe_risky": {
+        "name": "Risk telemetry"
+      },
+      "probe_drive": {
+        "name": "Drive telemetry"
+      },
+      "probe_fps": {
+        "name": "Frames per second"
+      },
+      "save_auto": {
+        "name": "Back up saves automatically"
+      },
+      "night_mode": {
+        "name": "Night mode"
+      }
     },
     "binary_sensor": {
-      "warning_active": { "name": "Warning active" },
-      "safety_active": { "name": "Safety shutdown active" },
-      "cpu_warning": { "name": "CPU warning" },
-      "soc_warning": { "name": "SoC warning" },
-      "night_mode_active": { "name": "Night mode active" },
-      "fan_available": { "name": "Fan sensor available" },
-      "game_running": { "name": "Game running" }
+      "warning_active": {
+        "name": "Warning active"
+      },
+      "safety_active": {
+        "name": "Safety shutdown active"
+      },
+      "cpu_warning": {
+        "name": "CPU warning"
+      },
+      "soc_warning": {
+        "name": "SoC warning"
+      },
+      "night_mode_active": {
+        "name": "Night mode active"
+      },
+      "fan_available": {
+        "name": "Fan sensor available"
+      },
+      "job_running": {
+        "name": "Job running"
+      },
+      "game_running": {
+        "name": "Game running"
+      }
     },
     "button": {
-      "standby": { "name": "Rest mode" },
-      "power_off": { "name": "Power off" },
-      "restart": { "name": "Restart" },
-      "start_game": { "name": "Start game" }
+      "standby": {
+        "name": "Rest mode"
+      },
+      "power_off": {
+        "name": "Power off"
+      },
+      "restart": {
+        "name": "Restart"
+      },
+      "start_game": {
+        "name": "Start game"
+      },
+      "close_game": {
+        "name": "Close game"
+      }
     }
   },
   "exceptions": {
+    "unknown_game": {
+      "message": "\"{game}\" is not in the list of games the app can start."
+    },
     "no_game_selected": {
       "message": "Choose a game under \"Game to start\" first."
     },

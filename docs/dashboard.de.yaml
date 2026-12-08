@@ -1,0 +1,144 @@
+# Dashboard-Vorlage für PS5 Cooling and System Center (ab Home Assistant 2024.8).
+# 1. Einstellungen -> Dashboards -> Dashboard hinzufügen -> Neues leeres Dashboard.
+# 2. Dashboard öffnen -> Stift -> drei Punkte -> Raw-Konfigurationseditor -> alles durch diese Datei ersetzen.
+# 3. Vorher alle "192_168_1_100" durch die IP deiner Konsole ersetzen (Punkte als Unterstriche).
+views:
+  - title: PS5
+    path: ps5
+    icon: mdi:sony-playstation
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: media-control
+            entity: media_player.ps5_cooling_center_192_168_1_100
+            name: PS5
+          - type: entities
+            title: Spiel starten
+            entities:
+              - entity: select.ps5_cooling_center_192_168_1_100_spiel_zum_starten
+                name: Spiel zum Starten
+              - entity: button.ps5_cooling_center_192_168_1_100_spiel_starten
+                name: Spiel starten
+          - type: tile
+            entity: button.ps5_cooling_center_192_168_1_100_ruhemodus
+            name: Ruhemodus
+            icon: mdi:power-sleep
+            color: blue
+            hide_state: true
+            tap_action:
+              action: toggle
+              confirmation:
+                text: "Konsole in den Ruhemodus versetzen?"
+            icon_tap_action:
+              action: toggle
+              confirmation:
+                text: "Konsole in den Ruhemodus versetzen?"
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: button.ps5_cooling_center_192_168_1_100_neustart
+            name: Neustart
+            icon: mdi:restart
+            color: orange
+            hide_state: true
+            tap_action:
+              action: toggle
+              confirmation:
+                text: "Konsole neu starten? Nicht Gespeichertes geht verloren."
+            icon_tap_action:
+              action: toggle
+              confirmation:
+                text: "Konsole neu starten? Nicht Gespeichertes geht verloren."
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: button.ps5_cooling_center_192_168_1_100_ausschalten
+            name: Ausschalten
+            icon: mdi:power
+            color: red
+            hide_state: true
+            tap_action:
+              action: toggle
+              confirmation:
+                text: "Konsole ausschalten? Nicht Gespeichertes geht verloren."
+            icon_tap_action:
+              action: toggle
+              confirmation:
+                text: "Konsole ausschalten? Nicht Gespeichertes geht verloren."
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ps5_cooling_center_192_168_1_100_laufende_payloads
+            name: Laufende Payloads
+            color: teal
+            grid_options:
+              columns: 6
+          - type: entities
+            title: Kühlung
+            entities:
+              - entity: select.ps5_cooling_center_192_168_1_100_kuhlprofil_wahlen
+                name: Kühlprofil
+              - entity: number.ps5_cooling_center_192_168_1_100_zieltemperatur_einstellen
+                name: Zieltemperatur
+              - entity: switch.ps5_cooling_center_192_168_1_100_nachtmodus
+                name: Nachtmodus
+      - type: grid
+        cards:
+          - type: gauge
+            entity: sensor.ps5_cooling_center_192_168_1_100_cpu_temperatur
+            name: CPU
+            min: 0
+            max: 95
+            needle: false
+            severity:
+              green: 0
+              yellow: 75
+              red: 88
+            grid_options:
+              columns: 4
+          - type: gauge
+            entity: sensor.ps5_cooling_center_192_168_1_100_soc_temperatur
+            name: SoC
+            min: 0
+            max: 95
+            needle: false
+            severity:
+              green: 0
+              yellow: 75
+              red: 88
+            grid_options:
+              columns: 4
+          - type: gauge
+            entity: sensor.ps5_cooling_center_192_168_1_100_lufterdrehzahl
+            name: Lüfter
+            min: 0
+            max: 100
+            grid_options:
+              columns: 4
+          - type: history-graph
+            title: Temperaturverlauf, 24 Stunden
+            hours_to_show: 24
+            entities:
+              - entity: sensor.ps5_cooling_center_192_168_1_100_cpu_temperatur
+                name: CPU
+              - entity: sensor.ps5_cooling_center_192_168_1_100_soc_temperatur
+                name: SoC
+          - type: entities
+            title: Konsole
+            entities:
+              - entity: sensor.ps5_cooling_center_192_168_1_100_konsolenzustand
+                name: Zustand
+              - entity: sensor.ps5_cooling_center_192_168_1_100_controller_akku
+                name: Controller-Akku
+              - entity: sensor.ps5_cooling_center_192_168_1_100_spielzeit_heute
+                name: Spielzeit heute
+              - entity: sensor.ps5_cooling_center_192_168_1_100_letzte_sitzung
+                name: Letzte Sitzung
+              - entity: sensor.ps5_cooling_center_192_168_1_100_freier_speicher_intern
+                name: Freier Speicher intern
+              - entity: sensor.ps5_cooling_center_192_168_1_100_firmware
+                name: Firmware
+              - entity: sensor.ps5_cooling_center_192_168_1_100_app_version
+                name: App-Version

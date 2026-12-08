@@ -2,14 +2,27 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
+from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, CONF_SCAN_INTERVAL, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
 from .const import CONF_LANGUAGE, DEFAULT_SCAN_INTERVAL, DOMAIN, LANGUAGE_AUTO
 from .coordinator import Ps5CoolingCenterClient, Ps5CoolingCenterCoordinator
+
+_LOGGER = logging.getLogger(__name__)
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+CARD_FILE = "ps5-cooling-card.js"
+STATIC_URL = f"/{DOMAIN}"
+CARD_URL = f"{STATIC_URL}/{CARD_FILE}"
 
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
@@ -18,6 +31,8 @@ PLATFORMS: list[Platform] = [
     Platform.SELECT,
     Platform.IMAGE,
     Platform.SWITCH,
+    Platform.MEDIA_PLAYER,
+    Platform.NUMBER,
 ]
 
 
@@ -31,6 +46,24 @@ def _load_entity_names(language: str) -> dict[str, dict[str, str]]:
     }
 
 
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the dashboard card and its picture and load the card, once per start."""
+    try:
+        from homeassistant.components.http import StaticPathConfig
+    except ImportError:
+        _LOGGER.warning("The dashboard card needs Home Assistant 2024.7 or newer")
+        return True
+
+    folder = Path(__file__).parent / "frontend"
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(STATIC_URL, str(folder), True)]
+    )
+    # The version in the address makes browsers fetch the new file after an update.
+    version = (await async_get_integration(hass, DOMAIN)).version
+    add_extra_js_url(hass, f"{CARD_URL}?v={version}")
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up PS5 Cooling and System Center from a config entry."""
     client = Ps5CoolingCenterClient(
@@ -40,6 +73,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = Ps5CoolingCenterCoordinator(hass, client, scan_interval)
 
     language = entry.options.get(CONF_LANGUAGE, LANGUAGE_AUTO)
+    coordinator.language = hass.config.language if language == LANGUAGE_AUTO else language
     if language != LANGUAGE_AUTO:
         coordinator.entity_names = await hass.async_add_executor_job(
             _load_entity_names, language

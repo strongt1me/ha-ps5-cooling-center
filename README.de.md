@@ -14,6 +14,15 @@ JSON-API an, die die App auf der Konsole bereits bereitstellt
 
 ## Was enthalten ist
 
+![Die Karte mit der Oberfläche Hologramm](docs/images/card-studio.png)
+
+- **Eigene Karte mit sechs Oberflächen** und sechs Farbschemata, siehe
+  [Die Karte](#die-karte).
+- **Die Konsole als Media-Player**: eine Karte mit Cover und Titel des
+  laufenden Spiels, CPU-Temperatur und Lüfterdrehzahl, einem Ausschaltknopf
+  (schickt die Konsole in den **Ruhemodus**) und der Spieleliste als
+  *Quelle*: Ein Spiel wählen startet es. Zustände: Wiedergabe, pausiert (du
+  bist auf dem Startbildschirm), Leerlauf, Standby, aus.
 - **Konsolenzustand** (An / Ruhemodus / Aus): direkt von der Konsole über
   ihr Erkennungsprotokoll (UDP 9302) abgefragt – funktioniert also auch,
   wenn die App gerade nicht läuft oder die Konsole im Ruhemodus ist.
@@ -45,6 +54,22 @@ JSON-API an, die die App auf der Konsole bereits bereitstellt
   ausgeblendet, *usb0-Temperatur*. Braucht App 2.5.2 oder neuer und
   eingeschaltete *Laufwerkstelemetrie*, siehe Hinweise. Die Attribute der
   Sensoren sagen, warum ein Laufwerk keinen Wert hat.
+- **Controller und Spielzeit**: Controller-Akku (mit Alter des Werts, die App
+  liest ihn nicht immer frisch), Spielzeit heute, letzte Sitzung (Spiel,
+  Dauer, Höchsttemperaturen).
+- **Aufträge und Spielstände**: *Auftrag läuft* (Kopieren, Konvertieren, …),
+  letzte automatische Spielstand-Sicherung und ein Schalter dafür (ab App
+  2.7.0; Ziel und Anzahl der Sicherungen werden in der App eingestellt).
+- **Kühlung steuern**: Kühlprofil wählen (Leise / Ausgewogen / Kühl),
+  Zieltemperatur einstellen, Nachtmodus schalten (die Zeiten dafür stehen in
+  der App).
+- Knopf **Spiel beenden**: beendet das laufende Spiel, **nicht Gespeichertes
+  geht verloren**. Er ist ab Werk deaktiviert; wer ihn will, aktiviert ihn auf
+  der Geräteseite.
+- **Einrichten**: Konsolen im Netzwerk werden zur Auswahl angeboten, die
+  Adresse lässt sich später ändern (⋮ → *Neu konfigurieren*), ohne den Verlauf
+  zu verlieren, und *Diagnose herunterladen* liefert eine Datei für
+  Fehlerberichte ohne Adressen, Namen und Seriennummern.
 - **Binäre Sensoren**: Warnung aktiv, Sicherheitsabschaltung aktiv,
   CPU-/SoC-Warnung, Nachtmodus aktiv, Lüftersensor verfügbar, Spiel läuft.
 - Einrichtung über die Benutzeroberfläche (kein YAML nötig): IP-Adresse
@@ -52,13 +77,85 @@ JSON-API an, die die App auf der Konsole bereits bereitstellt
 - Optionen: Abfrageintervall (Standard 10 s) und **Sprache der
   Entitätsnamen**.
 
-## Sprache (Deutsch / Englisch)
+## Die Karte
 
-Die Integration bringt Deutsch und Englisch mit. Standardmäßig folgt sie der
+Die Integration bringt eine eigene Dashboard-Karte mit; zusätzlich installieren
+muss man nichts. Nach dem Neustart von Home Assistant die Browserseite neu
+laden, dann: Dashboard bearbeiten → Karte hinzufügen → *PS5 Cooling and System
+Center*. Am besten wirkt sie in einer Ansicht vom Typ *Panel (1 Karte)*.
+
+- **Oberflächen:** Röntgenblick, Hologramm, Cockpit, Kino, Kompakt, Terminal
+  (*Terminal* zeigt nur an, ohne Knöpfe und Regler).
+- **Farben:** Mitternacht, Neon, Kupfer, Blaupause, Hell und *Wie Home
+  Assistant* (folgt deinem Theme).
+
+Beides wechselst du direkt auf der Karte, die Wahl merkt sich der jeweilige
+Browser. Im Karteneditor wählst du die Konsole, die Vorgabe und eine
+Überschrift oder blendest die Wechselknöpfe aus. Von Hand:
+
+```yaml
+type: custom:ps5-cooling-card
+design: studio   # xray | studio | cockpit | cinema | compact | terminal
+color: midnight  # midnight | neon | copper | blueprint | light | ha
+```
+
+Ruhemodus, Neustart, Ausschalten und *Spiel beenden* fragen vor dem Ausführen
+nach. Was deine Konsole nicht liefert, lässt die Karte weg (die
+Grafiktemperatur gibt es nur an der Pro und die Entität ist erst zu
+aktivieren; Leistung und M.2-Temperatur brauchen die Telemetrie der App). Die
+Zeichnung im Röntgenblick ist schematisch. Erprobt mit Home Assistant 2026.11.
+
+![Die Karte mit der Oberfläche Röntgenblick](docs/images/card-xray.png)
+
+*Alle Bilder zeigen Beispieldaten mit einem Platzhalter-Cover.*
+
+## Dashboard-Vorlage
+
+Ein fertiges Dashboard, nur mit Standardkarten von Home Assistant (ab Home
+Assistant 2024.8): [docs/dashboard.de.yaml](docs/dashboard.de.yaml)
+(Englisch: [docs/dashboard.yaml](docs/dashboard.yaml)).
+
+Dazu gibt es das Bild der Oberfläche *Hologramm* als reine
+Picture-Elements-Karte für PC und Tablet:
+[docs/studio.de.yaml](docs/studio.de.yaml) (Englisch:
+[docs/studio.yaml](docs/studio.yaml)); die Anleitung steht oben in der Datei.
+
+![Dashboard am PC](docs/images/dashboard-pc.png)
+
+1. In der Datei jedes `192_168_1_100` durch die IP-Adresse deiner Konsole
+   ersetzen, Punkte als Unterstriche.
+2. Einstellungen → Dashboards → Dashboard hinzufügen → Neues leeres
+   Dashboard.
+3. Öffnen → Stift → ⋮ → Raw-Konfigurationseditor → alles durch den Inhalt der
+   Datei ersetzen.
+
+Die Power-Knöpfe fragen vor dem Ausführen nach. Wurde die Konsole in einer
+anderen Sprache eingerichtet oder wurden Entitäten umbenannt, die
+Entitäts-IDs anpassen.
+
+<img src="docs/images/dashboard-phone.png" alt="Dashboard am Handy" width="300">
+
+*Die Bilder zeigen Beispieldaten mit einem Platzhalter-Cover.*
+
+## Automationen
+
+Vier Vorlagen (Blueprints); ein Klick holt eine in dein Home Assistant, dann
+wählst du die Entität und was passieren soll:
+
+- [Zu heiß](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fstrongt1me%2Fha-ps5-cooling-center%2Fmain%2Fblueprints%2Fautomation%2Fps5_cooling_center%2Ftoo_hot.yaml): eine Temperatur liegt länger über einer Grenze.
+- [Controller-Akku schwach](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fstrongt1me%2Fha-ps5-cooling-center%2Fmain%2Fblueprints%2Fautomation%2Fps5_cooling_center%2Fcontroller_battery_low.yaml).
+- [Tägliche Spielzeit-Grenze](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fstrongt1me%2Fha-ps5-cooling-center%2Fmain%2Fblueprints%2Fautomation%2Fps5_cooling_center%2Fplay_time_limit.yaml): etwa eine Meldung oder
+  der Ruhemodus-Knopf.
+- [Spiel startet oder endet](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fstrongt1me%2Fha-ps5-cooling-center%2Fmain%2Fblueprints%2Fautomation%2Fps5_cooling_center%2Fgame_start_stop.yaml): etwa Licht dimmen.
+
+## Sprachen
+
+Die Integration bringt Deutsch, Englisch, Französisch, Spanisch, Italienisch,
+Russisch und Schwedisch mit. Standardmäßig folgt sie der
 in Home Assistant eingestellten Sprache. Um unabhängig davon eine zu wählen:
 Einstellungen → Geräte & Dienste → PS5 Cooling and System Center →
-**Konfigurieren** → *Sprache der Entitätsnamen*: Automatisch / Deutsch /
-English.
+**Konfigurieren** → *Sprache der Entitätsnamen*: Automatisch oder eine der
+sieben.
 
 Die Wahl gilt für die Entitätsnamen. Zustände wie „An“ / „Ruhemodus“ und die
 Einrichtungsdialoge zeigt Home Assistant immer in der Sprache deines
@@ -119,12 +216,9 @@ Standard `8086`).
   *USB-Laufwerkstemperatur* (Seite System, „Zusatzabfragen“); er ist ab Werk
   aus, und Home Assistant hat dafür bewusst keinen Schalter. Viele
   USB-Gehäuse melden gar keine Temperatur.
-- **App-Versionen:** an Konsolen erprobt mit App 2.5.2 bis 2.5.4; bei 2.6.0
-  wurden Änderungsliste und API-Beschreibung der App geprüft. Version 2.5.3
-  ändert nur das Auswerfen von Laufwerken, 2.5.4 und 2.6.0 betreffen
-  Spiel-Abbilder, den Dateimanager und das Kopieren von Payloads. Nichts
-  davon berührt die Endpunkte, die diese Integration liest, nach einem
-  Update der App ist also nichts zu tun.
+- **App-Versionen:** läuft mit App 2.5.2 bis 2.7.0. Die
+  App-Updates bis dahin haben nichts geändert, was diese Integration liest,
+  nach einem Update der App ist also nichts zu tun.
 - Wenn Temperatur-/Lüfter-Entitäten als „nicht verfügbar“ erscheinen,
   läuft die App auf der Konsole wahrscheinlich nicht, oder die Sensoren
   lassen sich auf dieser Konsole/Firmware nicht auslesen (dieselben

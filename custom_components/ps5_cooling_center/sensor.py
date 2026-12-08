@@ -20,9 +20,11 @@ from homeassistant.const import (
     UnitOfInformation,
     UnitOfPower,
     UnitOfTemperature,
+    UnitOfTime,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from .const import (
     DOMAIN,
@@ -46,6 +48,94 @@ class Ps5SensorEntityDescription(SensorEntityDescription):
     requires_app: bool = True
     drive_field: tuple[str, str] | None = None
     absent_note: str = ""
+    attributes_fn: Callable[[Data], dict[str, Any] | None] | None = None
+
+
+def _controller_battery(data: Data) -> int | None:
+    level = get_path(data.get("system"), ("controller", "battery_pct"))
+    return level if isinstance(level, (int, float)) and 0 <= level <= 100 else None
+
+
+def _controller_attributes(data: Data) -> dict[str, Any] | None:
+    controller = get_path(data.get("system"), ("controller",))
+    if not controller:
+        return None
+    # The app does not always read the controller afresh: say how old the value is.
+    return {
+        "charging": controller.get("charging"),
+        "connected": controller.get("connected"),
+        "value_age_seconds": controller.get("age_s"),
+    }
+
+
+def _title_name(data: Data, title_id: str) -> str:
+    name = get_path(data.get("playtime"), ("titles", title_id))
+    if name:
+        return name
+    for game in get_path(data.get("library"), ("games",)) or []:
+        if game.get("title_id") == title_id and game.get("name"):
+            return game["name"]
+    return title_id
+
+
+def _playtime_today(data: Data) -> int | None:
+    """Seconds played in sessions that began today, the running one included."""
+    playtime = data.get("playtime")
+    if not playtime or not playtime.get("enabled", True):
+        return None
+    midnight = dt_util.start_of_local_day().timestamp()
+    sessions = list(playtime.get("sessions") or [])
+    if playtime.get("live"):
+        sessions.append(playtime["live"])
+    return sum(int(s.get("play", 0)) for s in sessions if s.get("start", 0) >= midnight)
+
+
+def _last_session(data: Data) -> dict[str, Any] | None:
+    sessions = get_path(data.get("playtime"), ("sessions",)) or []
+    return max(sessions, key=lambda s: s.get("end", 0)) if sessions else None
+
+
+def _last_session_title(data: Data) -> str | None:
+    session = _last_session(data)
+    return _title_name(data, session["id"]) if session else None
+
+
+def _last_session_attributes(data: Data) -> dict[str, Any] | None:
+    session = _last_session(data)
+    if not session:
+        return None
+    return {
+        "title_id": session.get("id"),
+        "play_minutes": round(session.get("play", 0) / 60, 1),
+        "ended": dt_util.utc_from_timestamp(session.get("end", 0)).isoformat(),
+        "cpu_max": session.get("cpu_max"),
+        "soc_max": session.get("soc_max"),
+        "fan_max": session.get("fan_max"),
+    }
+
+
+def _last_session_temperature(data: Data) -> int | None:
+    session = _last_session(data)
+    if not session:
+        return None
+    values = [v for v in (session.get("cpu_max"), session.get("soc_max")) if v]
+    return max(values) if values else None
+
+
+def _last_save_backup(data: Data) -> datetime | None:
+    when = get_path(data.get("saves_auto"), ("last", "when"))
+    return dt_util.utc_from_timestamp(when) if when else None
+
+
+def _last_save_attributes(data: Data) -> dict[str, Any] | None:
+    last = get_path(data.get("saves_auto"), ("last",))
+    if not last:
+        return None
+    return {
+        "game": _title_name(data, last.get("id", "")),
+        "result": last.get("result"),
+        "message": last.get("text"),
+    }
 
 
 def _app(
@@ -362,6 +452,48 @@ SENSORS: tuple[Ps5SensorEntityDescription, ...] = (
         absent_note="An usb0 ist kein Laufwerk eingehängt.",
     ),
     Ps5SensorEntityDescription(
+        key="controller_battery",
+        translation_key="controller_battery",
+        value_fn=_controller_battery,
+        attributes_fn=_controller_attributes,
+        device_class=SensorDeviceClass.BATTERY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    Ps5SensorEntityDescription(
+        key="playtime_today",
+        translation_key="playtime_today",
+        value_fn=_playtime_today,
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_display_precision=0,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        icon="mdi:timer-outline",
+    ),
+    Ps5SensorEntityDescription(
+        key="last_session",
+        translation_key="last_session",
+        value_fn=_last_session_title,
+        attributes_fn=_last_session_attributes,
+        icon="mdi:history",
+    ),
+    Ps5SensorEntityDescription(
+        key="last_session_temperature",
+        translation_key="last_session_temperature",
+        value_fn=_last_session_temperature,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+    ),
+    Ps5SensorEntityDescription(
+        key="last_save_backup",
+        translation_key="last_save_backup",
+        value_fn=_last_save_backup,
+        attributes_fn=_last_save_attributes,
+        device_class=SensorDeviceClass.TIMESTAMP,
+        icon="mdi:content-save-check",
+    ),
+    Ps5SensorEntityDescription(
         key="running_payloads",
         translation_key="running_payloads",
         value_fn=_running_payloads,
@@ -469,6 +601,8 @@ class Ps5CoolingCenterSensor(Ps5CoolingCenterEntity, SensorEntity):
         key = self.entity_description.key
         if self.entity_description.drive_field is not None:
             return self._drive_attributes()
+        if self.entity_description.attributes_fn is not None:
+            return self.entity_description.attributes_fn(self.coordinator.data)
         if key == "running_payloads":
             payloads = get_path(self.coordinator.data.get("payloads"), ("payloads",)) or []
             return {"payloads": sorted(p.get("name", "?") for p in payloads)}

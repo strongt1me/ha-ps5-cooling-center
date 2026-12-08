@@ -13,9 +13,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, LAUNCH_PATH, POWER_PATH
+from .const import CLOSE_PATH, DOMAIN, LAUNCH_PATH, POWER_PATH
 from .coordinator import Ps5CoolingCenterCoordinator
-from .entity import Ps5CoolingCenterEntity
+from .entity import Ps5CoolingCenterEntity, get_path
 from .select import launchable_games
 
 
@@ -61,6 +61,7 @@ async def async_setup_entry(
                 for description in BUTTONS
             ),
             Ps5StartGameButton(coordinator, entry),
+            Ps5CloseGameButton(coordinator, entry),
         ]
     )
 
@@ -112,4 +113,31 @@ class Ps5StartGameButton(Ps5CoolingCenterEntity, ButtonEntity):
                 translation_domain=DOMAIN, translation_key="no_game_selected"
             )
         await self.coordinator.client.async_post(LAUNCH_PATH, {"id": title_id})
+        await self.coordinator.async_request_refresh()
+
+
+class Ps5CloseGameButton(Ps5CoolingCenterEntity, ButtonEntity):
+    """Ends the running game. Unsaved progress is lost, so it is off until the user enables it."""
+
+    _attr_translation_key = "close_game"
+    _attr_icon = "mdi:close-octagon"
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(
+        self, coordinator: Ps5CoolingCenterCoordinator, entry: ConfigEntry
+    ) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{entry.entry_id}_close_game"
+        self._apply_fixed_name("button", "close_game")
+
+    def _running(self) -> str | None:
+        return get_path(self.coordinator.data.get("app"), ("game", "title_id"))
+
+    @property
+    def available(self) -> bool:
+        return super().available and bool(self._running())
+
+    async def async_press(self) -> None:
+        # The app closes only the title named here, never another one.
+        await self.coordinator.client.async_post(CLOSE_PATH, {"id": self._running()})
         await self.coordinator.async_request_refresh()

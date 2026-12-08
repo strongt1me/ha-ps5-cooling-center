@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 from . import ddp
 from .const import (
     MIN_DRIVE_APP_VERSION,
+    MIN_SAVES_AUTO_APP_VERSION,
     POWER_STANDBY,
     PROBE_DRIVE,
     SLOW_SOURCES,
@@ -99,6 +100,8 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Set only when the user picked a fixed language; None follows Home Assistant's.
         self.entity_names: dict[str, dict[str, str]] | None = None
         self.selected_game_id: str | None = None
+        # Language of the few texts the entities build themselves.
+        self.language = "en"
         self._slow: dict[str, Any] = {}
         self._slow_mono: dict[str, float] = {}
 
@@ -124,14 +127,17 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def app_version_text(self) -> str | None:
         return (self._slow.get("system") or {}).get("app_version")
 
-    @property
-    def drives_allowed(self) -> bool:
-        """Only an app that keeps USB drives out of drive telemetry (2.5.2+) is asked about drives."""
+    def app_at_least(self, minimum: tuple[int, ...]) -> bool:
         try:
             version = tuple(int(part) for part in (self.app_version_text or "").split("."))
         except ValueError:
             return False
-        return bool(version) and version >= MIN_DRIVE_APP_VERSION
+        return bool(version) and version >= minimum
+
+    @property
+    def drives_allowed(self) -> bool:
+        """Only an app that keeps USB drives out of drive telemetry (2.5.2+) is asked about drives."""
+        return self.app_at_least(MIN_DRIVE_APP_VERSION)
 
     def _drive_probe_on(self) -> bool:
         mask = (self._slow.get("config") or {}).get("probe_mask")
@@ -149,6 +155,8 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 # Asking the drives is the app's opt-in, and only safe from app 2.5.2 on.
                 self._slow.pop(key, None)
                 self._slow_mono.pop(key, None)
+                continue
+            if key == "saves_auto" and not self.app_at_least(MIN_SAVES_AUTO_APP_VERSION):
                 continue
             last = self._slow_mono.get(key)
             if last is not None and now - last < every_s:

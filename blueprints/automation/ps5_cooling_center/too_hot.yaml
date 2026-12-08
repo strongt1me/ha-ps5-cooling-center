@@ -1,0 +1,44 @@
+blueprint:
+  name: "PS5: too hot / zu heiß"
+  description: >-
+    Runs your actions when a temperature of the console stays above a limit.
+    Führt deine Aktionen aus, wenn eine Temperatur der Konsole länger über der Grenze liegt.
+  domain: automation
+  source_url: https://github.com/strongt1me/ha-ps5-cooling-center/blob/main/blueprints/automation/ps5_cooling_center/too_hot.yaml
+  input:
+    temperature:
+      name: "Temperature sensor / Temperatursensor"
+      selector:
+        entity:
+          filter:
+            integration: ps5_cooling_center
+            domain: sensor
+            device_class: temperature
+    limit:
+      name: "Limit / Grenze"
+      default: 85
+      selector:
+        number:
+          min: 50
+          max: 100
+          unit_of_measurement: "°C"
+    minutes:
+      name: "For how long / Wie lange"
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: "min"
+    actions:
+      name: "Actions / Aktionen"
+      selector:
+        action:
+mode: single
+trigger:
+  - platform: numeric_state
+    entity_id: !input temperature
+    above: !input limit
+    for:
+      minutes: !input minutes
+action: !input actions

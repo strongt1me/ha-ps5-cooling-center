@@ -3,10 +3,11 @@
   "name": "PS5 Cooling and System Center",
   "codeowners": [],
   "config_flow": true,
+  "dependencies": ["frontend", "http", "network"],
   "documentation": "https://github.com/strongt1me/ha-ps5-cooling-center",
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/strongt1me/ha-ps5-cooling-center/issues",
   "requirements": [],
-  "version": "0.6.3"
+  "version": "0.7.0"
 }

@@ -1,0 +1,293 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connecter PS5 Cooling and System Center",
+        "description": "Choisissez une console trouvée ou saisissez son adresse IP, ainsi que le port API de l'application (par défaut : 8086). La console est détectée même si l'application n'est pas lancée.",
+        "data": {
+          "host": "Adresse IP",
+          "port": "Port"
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier l'adresse de la console",
+        "description": "Saisissez la nouvelle adresse IP ou le nouveau port. Les entités, l'historique et les automatisations sont conservés.",
+        "data": {
+          "host": "Adresse IP",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Ni la console ni l'application ne répondent à cette adresse."
+    },
+    "abort": {
+      "already_configured": "Cette console est déjà configurée.",
+      "reconfigure_successful": "L'adresse a été modifiée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paramètres",
+        "data": {
+          "scan_interval": "Intervalle d'interrogation (secondes)",
+          "language": "Langue des noms d'entités"
+        },
+        "data_description": {
+          "language": "« Automatique » suit la langue de Home Assistant. Les états comme « Allumée »/« Mode repos » s'affichent toujours dans la langue de votre profil."
+        }
+      }
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automatique (comme Home Assistant)",
+        "de": "Deutsch",
+        "en": "English",
+        "fr": "Français",
+        "es": "Español",
+        "it": "Italiano",
+        "ru": "Русский",
+        "sv": "Svenska"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "power_state": {
+        "name": "État de la console",
+        "state": {
+          "on": "Allumée",
+          "standby": "Mode repos",
+          "off": "Éteinte / injoignable"
+        },
+        "state_attributes": {
+          "host_name": {
+            "name": "Nom de la console"
+          },
+          "host_id": {
+            "name": "Identifiant de la console"
+          },
+          "system_version": {
+            "name": "Version du système"
+          },
+          "running_app_title_id": {
+            "name": "ID du titre"
+          }
+        }
+      },
+      "cpu_temperature": {
+        "name": "Température CPU"
+      },
+      "soc_temperature": {
+        "name": "Température SoC"
+      },
+      "gpu_temperature": {
+        "name": "Température GPU"
+      },
+      "hottest_temperature": {
+        "name": "Température la plus élevée"
+      },
+      "cpu_load": {
+        "name": "Charge CPU"
+      },
+      "soc_power": {
+        "name": "Puissance SoC"
+      },
+      "cpu_frequency": {
+        "name": "Fréquence CPU"
+      },
+      "fan_duty": {
+        "name": "Vitesse du ventilateur"
+      },
+      "fan_target_duty": {
+        "name": "Vitesse cible du ventilateur"
+      },
+      "fan_threshold": {
+        "name": "Seuil du ventilateur"
+      },
+      "target_temperature": {
+        "name": "Température cible"
+      },
+      "average_temperature": {
+        "name": "Température moyenne"
+      },
+      "cooling_profile": {
+        "name": "Profil de refroidissement"
+      },
+      "game_title": {
+        "name": "Titre en cours"
+      },
+      "game_state": {
+        "name": "État du jeu"
+      },
+      "frame_rate": {
+        "name": "Images par seconde"
+      },
+      "gpu_clock": {
+        "name": "Fréquence GPU"
+      },
+      "power_live": {
+        "name": "Puissance"
+      },
+      "gpu_power": {
+        "name": "Puissance GPU"
+      },
+      "last_boot": {
+        "name": "Dernier démarrage"
+      },
+      "free_space_internal": {
+        "name": "Espace libre interne"
+      },
+      "free_space_extended": {
+        "name": "Espace libre M.2"
+      },
+      "free_space_usb": {
+        "name": "Espace libre usb0"
+      },
+      "m2_temperature": {
+        "name": "Température M.2"
+      },
+      "usb_temperature": {
+        "name": "Température usb0"
+      },
+      "controller_battery": {
+        "name": "Batterie de la manette"
+      },
+      "playtime_today": {
+        "name": "Temps de jeu aujourd'hui"
+      },
+      "last_session": {
+        "name": "Dernière session"
+      },
+      "last_session_temperature": {
+        "name": "Température max. dernière session"
+      },
+      "last_save_backup": {
+        "name": "Dernière copie des sauvegardes"
+      },
+      "running_payloads": {
+        "name": "Payloads en cours",
+        "state_attributes": {
+          "payloads": {
+            "name": "Payloads"
+          }
+        }
+      },
+      "ip_address": {
+        "name": "Adresse IP"
+      },
+      "wifi_signal": {
+        "name": "Signal Wi-Fi"
+      },
+      "firmware": {
+        "name": "Micrologiciel"
+      },
+      "app_version": {
+        "name": "Version de l'application"
+      }
+    },
+    "select": {
+      "game_to_start": {
+        "name": "Jeu à lancer"
+      },
+      "cooling_profile_choice": {
+        "name": "Choisir le profil de refroidissement",
+        "state": {
+          "comfort": "Silencieux",
+          "balanced": "Équilibré",
+          "cool": "Frais"
+        }
+      }
+    },
+    "number": {
+      "target_temperature_setting": {
+        "name": "Régler la température cible"
+      }
+    },
+    "image": {
+      "cover_selected": {
+        "name": "Jaquette du jeu choisi"
+      },
+      "cover_running": {
+        "name": "Jaquette du jeu en cours"
+      }
+    },
+    "switch": {
+      "probe_risky": {
+        "name": "Télémétrie à risque"
+      },
+      "probe_drive": {
+        "name": "Télémétrie des disques"
+      },
+      "probe_fps": {
+        "name": "Images par seconde (mesure)"
+      },
+      "save_auto": {
+        "name": "Copier les sauvegardes automatiquement"
+      },
+      "night_mode": {
+        "name": "Mode nuit"
+      }
+    },
+    "binary_sensor": {
+      "warning_active": {
+        "name": "Alerte active"
+      },
+      "safety_active": {
+        "name": "Arrêt de sécurité actif"
+      },
+      "cpu_warning": {
+        "name": "Alerte CPU"
+      },
+      "soc_warning": {
+        "name": "Alerte SoC"
+      },
+      "night_mode_active": {
+        "name": "Mode nuit actif"
+      },
+      "fan_available": {
+        "name": "Capteur du ventilateur disponible"
+      },
+      "job_running": {
+        "name": "Tâche en cours"
+      },
+      "game_running": {
+        "name": "Jeu en cours"
+      }
+    },
+    "button": {
+      "standby": {
+        "name": "Mode repos"
+      },
+      "power_off": {
+        "name": "Éteindre"
+      },
+      "restart": {
+        "name": "Redémarrer"
+      },
+      "start_game": {
+        "name": "Lancer le jeu"
+      },
+      "close_game": {
+        "name": "Fermer le jeu"
+      }
+    }
+  },
+  "exceptions": {
+    "unknown_game": {
+      "message": "« {game} » ne figure pas dans la liste des jeux que l'application peut lancer."
+    },
+    "no_game_selected": {
+      "message": "Choisissez d'abord un jeu sous « Jeu à lancer »."
+    },
+    "app_too_old": {
+      "message": "La télémétrie des disques ne peut être activée d'ici qu'à partir de l'application {minimum} (cette application : {version}). Les anciennes versions interrogent aussi les clés USB. Veuillez d'abord mettre l'application à jour."
+    },
+    "probe_session_running": {
+      "message": "Une mesure temporisée est en cours dans l'application (encore {seconds} s). Réessayez ensuite : une modification maintenant annulerait sa remise à zéro automatique."
+    }
+  }
+}

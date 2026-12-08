@@ -1,0 +1,36 @@
+blueprint:
+  name: "PS5: daily play time limit / tägliche Spielzeit-Grenze"
+  description: >-
+    Runs your actions once today's play time passes the limit (for example a
+    message, or the rest mode button). Führt deine Aktionen aus, sobald die
+    Spielzeit von heute die Grenze überschreitet.
+  domain: automation
+  source_url: https://github.com/strongt1me/ha-ps5-cooling-center/blob/main/blueprints/automation/ps5_cooling_center/play_time_limit.yaml
+  input:
+    playtime:
+      name: "Play time today / Spielzeit heute"
+      selector:
+        entity:
+          filter:
+            integration: ps5_cooling_center
+            domain: sensor
+            device_class: duration
+    limit:
+      name: "Limit / Grenze"
+      description: "In the unit of the sensor, minutes unless you changed it. / In der Einheit des Sensors, ohne eigene Änderung Minuten."
+      default: 120
+      selector:
+        number:
+          min: 1
+          max: 1440
+          mode: box
+    actions:
+      name: "Actions / Aktionen"
+      selector:
+        action:
+mode: single
+trigger:
+  - platform: numeric_state
+    entity_id: !input playtime
+    above: !input limit
+action: !input actions

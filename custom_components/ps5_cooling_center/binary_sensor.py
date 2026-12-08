@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -22,6 +23,7 @@ class Ps5BinarySensorEntityDescription(BinarySensorEntityDescription):
     """Describes one PS5 Cooling Center binary sensor."""
 
     path: tuple[str, ...]
+    source: str = "app"
 
 
 BINARY_SENSORS: tuple[Ps5BinarySensorEntityDescription, ...] = (
@@ -66,6 +68,14 @@ BINARY_SENSORS: tuple[Ps5BinarySensorEntityDescription, ...] = (
         entity_registry_enabled_default=False,
     ),
     Ps5BinarySensorEntityDescription(
+        key="job_running",
+        translation_key="job_running",
+        source="jobs",
+        path=("active",),
+        device_class=BinarySensorDeviceClass.RUNNING,
+        icon="mdi:progress-wrench",
+    ),
+    Ps5BinarySensorEntityDescription(
         key="game_running",
         translation_key="game_running",
         path=("game", "foreground"),
@@ -105,4 +115,11 @@ class Ps5CoolingCenterBinarySensor(Ps5CoolingCenterEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool | None:
-        return get_path(self.coordinator.data.get("app"), self.entity_description.path)
+        description = self.entity_description
+        return get_path(self.coordinator.data.get(description.source), description.path)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.key != "job_running":
+            return None
+        return {"what": get_path(self.coordinator.data.get("jobs"), ("what",)) or None}

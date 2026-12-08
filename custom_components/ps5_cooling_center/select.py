@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from .const import DOMAIN
+from .const import CONFIG_PATH, COOLING_PROFILES, DOMAIN
 from .coordinator import Ps5CoolingCenterCoordinator
 from .entity import Ps5CoolingCenterEntity, get_path
 
@@ -35,7 +35,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: Ps5CoolingCenterCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([Ps5GameSelect(coordinator, entry)])
+    async_add_entities(
+        [Ps5GameSelect(coordinator, entry), Ps5ProfileSelect(coordinator, entry)]
+    )
 
 
 class Ps5GameSelect(Ps5CoolingCenterEntity, SelectEntity, RestoreEntity):
@@ -85,3 +87,33 @@ class Ps5GameSelect(Ps5CoolingCenterEntity, SelectEntity, RestoreEntity):
         self.coordinator.selected_game_id = launchable_games(self.coordinator.data)[option]
         # The cover image follows the choice; it listens to the coordinator, not to this entity.
         self.coordinator.async_update_listeners()
+
+
+class Ps5ProfileSelect(Ps5CoolingCenterEntity, SelectEntity):
+    """The cooling profile set in the app (a per-game rule may override it while playing)."""
+
+    _attr_translation_key = "cooling_profile_choice"
+    _attr_icon = "mdi:snowflake-thermometer"
+    _attr_options = COOLING_PROFILES
+
+    def __init__(
+        self, coordinator: Ps5CoolingCenterCoordinator, entry: ConfigEntry
+    ) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{entry.entry_id}_cooling_profile_choice"
+        self._apply_fixed_name("select", "cooling_profile_choice")
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.current_option is not None
+
+    @property
+    def current_option(self) -> str | None:
+        profile = get_path(self.coordinator.data.get("config"), ("profile",))
+        return profile if profile in COOLING_PROFILES else None
+
+    async def async_select_option(self, option: str) -> None:
+        await self.coordinator.client.async_post(
+            CONFIG_PATH, {"profile": option}, method="PUT"
+        )
+        await self.coordinator.async_refresh_now("config")
