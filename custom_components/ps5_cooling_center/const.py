@@ -19,9 +19,14 @@ CLOSE_PATH = "/api/v1/library/close"
 PLAYTIME_PATH = "/api/v1/playtime?max=100"
 JOBS_PATH = "/api/v1/jobs/active"
 SAVES_AUTO_PATH = "/api/v1/saves/auto"
+UPDATE_PATH = "/api/v1/update"
 
 # The automatic backup of saved games exists from this app version on.
 MIN_SAVES_AUTO_APP_VERSION = (2, 7, 0)
+
+# The app updates itself from this version on. While one of these steps runs, ask every time.
+MIN_UPDATE_APP_VERSION = (2, 8, 0)
+UPDATE_ACTIVE_STATES = ("downloading", "checking_files", "installing", "waiting", "restarting")
 
 COOLING_PROFILES = ["cool", "balanced", "comfort"]
 
@@ -46,6 +51,7 @@ SLOW_SOURCES = {
     "playtime": (PLAYTIME_PATH, 60),
     "jobs": (JOBS_PATH, 20),
     "saves_auto": (SAVES_AUTO_PATH, 60),
+    "update": (UPDATE_PATH, 60),
 }
 
 DDP_PORT = 9302

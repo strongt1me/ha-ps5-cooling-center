@@ -274,6 +274,11 @@
       "close_game": {
         "name": "Avsluta spel"
       }
+    },
+    "update": {
+      "app_update": {
+        "name": "Appuppdatering"
+      }
     }
   },
   "exceptions": {

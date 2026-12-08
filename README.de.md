@@ -60,6 +60,12 @@ JSON-API an, die die App auf der Konsole bereits bereitstellt
 - **Aufträge und Spielstände**: *Auftrag läuft* (Kopieren, Konvertieren, …),
   letzte automatische Spielstand-Sicherung und ein Schalter dafür (ab App
   2.7.0; Ziel und Anzahl der Sicherungen werden in der App eingestellt).
+- **App-Update** (ab App 2.8.0): zeigt die installierte und die neueste Version
+  und installiert sie auf Wunsch. Die App sucht selbst einmal am Tag; ist die
+  Suche in der App ausgeschaltet, erfährt Home Assistant nichts Neues. Das
+  Installieren ersetzt die App und die Kacheln, die schon auf der Konsole sind,
+  und startet die App neu; solange die App an einem Auftrag arbeitet, lehnt sie
+  ab.
 - **Kühlung steuern**: Kühlprofil wählen (Leise / Ausgewogen / Kühl),
   Zieltemperatur einstellen, Nachtmodus schalten (die Zeiten dafür stehen in
   der App).
@@ -216,9 +222,9 @@ Standard `8086`).
   *USB-Laufwerkstemperatur* (Seite System, „Zusatzabfragen“); er ist ab Werk
   aus, und Home Assistant hat dafür bewusst keinen Schalter. Viele
   USB-Gehäuse melden gar keine Temperatur.
-- **App-Versionen:** läuft mit App 2.5.2 bis 2.7.0. Die
-  App-Updates bis dahin haben nichts geändert, was diese Integration liest,
-  nach einem Update der App ist also nichts zu tun.
+- **App-Versionen:** läuft mit App 2.5.2 bis 2.8.0. Die
+  App-Updates bis dahin haben nichts kaputt gemacht, was diese Integration
+  liest, nach einem Update der App ist also nichts zu tun.
 - Wenn Temperatur-/Lüfter-Entitäten als „nicht verfügbar“ erscheinen,
   läuft die App auf der Konsole wahrscheinlich nicht, oder die Sensoren
   lassen sich auf dieser Konsole/Firmware nicht auslesen (dieselben

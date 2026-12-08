@@ -56,6 +56,11 @@ serves on the console (`GET /api/v1/status`, default port `8086`).
 - **Jobs and saved games**: *Job running* (copying, converting, …), last
   automatic backup of saved games, and a switch for that backup (app 2.7.0 or
   newer; target and number of backups are set in the app).
+- **App update** (app 2.8.0 or newer): shows the installed and the newest
+  version and installs it on request. The app searches once a day itself;
+  with the search switched off in the app, Home Assistant learns of nothing
+  new. Installing replaces the app and the tiles already on the console and
+  restarts the app; it is refused while the app is busy with a job.
 - **Cooling control**: choose the cooling profile (Quiet / Balanced / Cool),
   set the target temperature, switch night mode (its times are set in the
   app).
@@ -211,8 +216,8 @@ Center" → enter the PS5's IP address (and port, default `8086`).
   temperature* (System page, "Zusatzabfragen"); it is off by default and
   Home Assistant deliberately has no switch for it. Many USB enclosures
   report no temperature at all.
-- **App versions:** works with app 2.5.2 to 2.7.0. Updates of
-  the app up to there did not change what this integration reads, so nothing
+- **App versions:** works with app 2.5.2 to 2.8.0. Updates of
+  the app up to there did not break anything this integration reads, so nothing
   needs to be done after updating the app.
 - If temperature/fan entities show as unavailable, the console-side app
   is probably not running, or sensors could not be read on this

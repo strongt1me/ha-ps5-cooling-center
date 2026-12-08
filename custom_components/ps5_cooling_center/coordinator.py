@@ -18,10 +18,12 @@ from . import ddp
 from .const import (
     MIN_DRIVE_APP_VERSION,
     MIN_SAVES_AUTO_APP_VERSION,
+    MIN_UPDATE_APP_VERSION,
     POWER_STANDBY,
     PROBE_DRIVE,
     SLOW_SOURCES,
     STATUS_PATH,
+    UPDATE_ACTIVE_STATES,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -143,6 +145,10 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         mask = (self._slow.get("config") or {}).get("probe_mask")
         return mask is not None and bool(int(mask) & PROBE_DRIVE)
 
+    def _update_running(self) -> bool:
+        job = (self._slow.get("update") or {}).get("job") or {}
+        return job.get("state") in UPDATE_ACTIVE_STATES
+
     async def async_refresh_now(self, source: str) -> None:
         """Fetch one of the slow sources at the next update instead of waiting its turn."""
         self._slow_mono.pop(source, None)
@@ -158,7 +164,11 @@ class Ps5CoolingCenterCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 continue
             if key == "saves_auto" and not self.app_at_least(MIN_SAVES_AUTO_APP_VERSION):
                 continue
+            if key == "update" and not self.app_at_least(MIN_UPDATE_APP_VERSION):
+                continue
             last = self._slow_mono.get(key)
+            if key == "update" and self._update_running():
+                last = None  # follow the progress
             if last is not None and now - last < every_s:
                 continue
             try:

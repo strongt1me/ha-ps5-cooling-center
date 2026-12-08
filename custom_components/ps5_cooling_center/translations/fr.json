@@ -274,6 +274,11 @@
       "close_game": {
         "name": "Fermer le jeu"
       }
+    },
+    "update": {
+      "app_update": {
+        "name": "Mise à jour de l’app"
+      }
     }
   },
   "exceptions": {
